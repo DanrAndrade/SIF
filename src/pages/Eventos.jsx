@@ -40,6 +40,12 @@ const isEventoAtivo = (ev) => {
   return true;
 };
 
+// event_date vem como AAAA-MM-DD, então comparar o texto já ordena por data
+const porData = (sentido) => (a, b) => {
+  if (!a.event_date || !b.event_date) return (a.event_date ? -1 : 0) + (b.event_date ? 1 : 0);
+  return sentido * a.event_date.localeCompare(b.event_date);
+};
+
 // Formato amigável: "20 Out 2026"
 function formatEventDate(ev) {
   if (ev.event_date) {
@@ -141,8 +147,10 @@ export default function Eventos() {
   };
 
   // Separa por status/data (automático)
-  const ativos     = events.filter(isEventoAtivo);
-  const concluidos = events.filter(ev => !isEventoAtivo(ev));
+  // Ordem pela data do evento: próximos do mais perto ao mais distante;
+  // concluídos do mais recente ao mais antigo. Sem data fica no fim.
+  const ativos     = events.filter(isEventoAtivo).sort(porData(1));
+  const concluidos = events.filter(ev => !isEventoAtivo(ev)).sort(porData(-1));
 
   return (
     <div className="sif-page min-h-screen flex flex-col font-sans overflow-x-hidden selection:bg-[#007a3d] selection:text-white">
