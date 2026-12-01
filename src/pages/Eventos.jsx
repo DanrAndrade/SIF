@@ -109,6 +109,21 @@ function EventoCard({ ev, faded = false, badgeOpen = 'Inscrições Abertas', bad
   );
 }
 
+const PAGINA = 9;
+
+function VerMais({ total, shown, onMore }) {
+  if (total <= shown) return null;
+  return (
+    <div className="mt-12 flex flex-col items-center gap-3">
+      <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Mostrando {shown} de {total}</p>
+      <button type="button" onClick={onMore} className={buttonClass('primary', 'md')}>
+        <span className="py-2">Ver mais eventos</span>
+        <BtnArrow variant="primary" size="md" />
+      </button>
+    </div>
+  );
+}
+
 function SectionTitle({ title, accent }) {
   return (
     <div className="mb-16 border-b border-gray-100 pb-10">
@@ -149,8 +164,13 @@ export default function Eventos() {
   // Separa por status/data (automático)
   // Ordem pela data do evento: próximos do mais perto ao mais distante;
   // concluídos do mais recente ao mais antigo. Sem data fica no fim.
-  const ativos     = events.filter(isEventoAtivo).sort(porData(1));
-  const concluidos = events.filter(ev => !isEventoAtivo(ev)).sort(porData(-1));
+  const todosAtivos     = events.filter(isEventoAtivo).sort(porData(1));
+  const todosConcluidos = events.filter(ev => !isEventoAtivo(ev)).sort(porData(-1));
+  // A página não cresce sem limite: mostra os primeiros e o resto abre em "Ver mais"
+  const [verAtivos, setVerAtivos] = useState(PAGINA);
+  const [verConcluidos, setVerConcluidos] = useState(PAGINA);
+  const ativos = todosAtivos.slice(0, verAtivos);
+  const concluidos = todosConcluidos.slice(0, verConcluidos);
 
   return (
     <div className="sif-page min-h-screen flex flex-col font-sans overflow-x-hidden selection:bg-[#007a3d] selection:text-white">
@@ -209,6 +229,8 @@ export default function Eventos() {
                 {ativos.map(ev => <EventoCard key={ev.id} ev={ev} badgeOpen={et.badge_open} badgeDone={et.badge_done} />)}
               </div>
             )}
+            <VerMais total={todosAtivos.length} shown={ativos.length} onMore={() => setVerAtivos(n => n + PAGINA)} />
+
           </div>
         </section>
 
@@ -220,6 +242,7 @@ export default function Eventos() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {concluidos.map(ev => <EventoCard key={ev.id} ev={ev} faded badgeOpen={et.badge_open} badgeDone={et.badge_done} />)}
               </div>
+              <VerMais total={todosConcluidos.length} shown={concluidos.length} onMore={() => setVerConcluidos(n => n + PAGINA)} />
             </div>
           </section>
         )}

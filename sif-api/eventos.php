@@ -26,7 +26,8 @@ if ($method == 'GET') {
         if ($adminMode) {
             $stmt = $pdo->query("SELECT * FROM eventos ORDER BY created_at DESC");
         } else {
-            $stmt = $pdo->query("SELECT * FROM eventos WHERE active = 1 ORDER BY created_at DESC");
+            // Lista pública: só o que o card usa (o conteúdo completo vem ao abrir o evento)
+            $stmt = $pdo->query("SELECT id, slug, title, `date`, event_date, `time`, location, image_url, status, active, created_at FROM eventos WHERE active = 1 ORDER BY created_at DESC");
         }
         echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
     }

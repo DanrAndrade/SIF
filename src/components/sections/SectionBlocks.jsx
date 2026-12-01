@@ -184,12 +184,33 @@ export function StatsBlock({ sec, dark }) {
 // Largura de cada pessoa: 2 por linha no celular, 3 no tablet, 4 no computador (última linha centralizada)
 const PERSON_W = 'w-1/2 sm:w-1/3 lg:w-1/4';
 
+// Com mais de PEOPLE_GRID_MAX pessoas (ex.: 15 palestrantes), vira uma fileira que desliza
+// para o lado (setas no computador, dedo no celular), em vez de uma grade longa.
+const PEOPLE_GRID_MAX = 8;
+
 export function PeopleBlock({ sec, dark }) {
   const items = (sec.items || []).filter(i => i && i.name);
+  const slide = items.length > PEOPLE_GRID_MAX;
+  const ref = useRef(null);
+  const [pos, setPos] = useState({ start: true, end: false });
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    setPos({ start: el.scrollLeft <= 4, end: el.scrollLeft >= el.scrollWidth - el.clientWidth - 4 });
+  };
+  useEffect(() => { if (slide) onScroll(); }, [slide, items.length]);
+  const go = (dir) => {
+    const el = ref.current;
+    if (!el) return;
+    const w = el.firstElementChild?.getBoundingClientRect().width || 200;
+    el.scrollBy({ left: dir * w * Math.max(1, Math.floor(el.clientWidth / w) - 1), behavior: 'smooth' });
+  };
+  const arrow = `w-11 h-11 rounded-full border flex items-center justify-center transition-all active:scale-95 disabled:opacity-35 ${dark ? 'border-white/25 text-white hover:bg-white hover:text-sif-dark' : 'border-gray-200 bg-white text-sif-ink hover:bg-sif-green hover:text-white hover:border-sif-green'}`;
   return (
     <div>
       <BlockHeader sec={sec} dark={dark} />
-      <div className="flex flex-wrap justify-center gap-y-10 -mx-3">
+      <div ref={ref} onScroll={slide ? onScroll : undefined}
+        className={slide ? 'flex overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-3' : 'flex flex-wrap justify-center gap-y-10 -mx-3'}>
         {items.map((p, i) => {
           const body = (
             <>
@@ -213,13 +234,19 @@ export function PeopleBlock({ sec, dark }) {
             </div>
           );
           return (
-            <div key={i} className={`group text-center px-3 ${PERSON_W}`}>
+            <div key={i} className={`group text-center px-3 ${slide ? 'shrink-0 snap-start w-1/2 sm:w-1/3 lg:w-1/4' : PERSON_W}`}>
               {p.link ? <SmartLink href={p.link} className="block">{body}</SmartLink> : body}
               {contact}
             </div>
           );
         })}
       </div>
+      {slide && (
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" aria-label="Pessoas anteriores" onClick={() => go(-1)} disabled={pos.start} className={arrow}><ChevronLeft size={18} /></button>
+          <button type="button" aria-label="Próximas pessoas" onClick={() => go(1)} disabled={pos.end} className={arrow}><ChevronRight size={18} /></button>
+        </div>
+      )}
     </div>
   );
 }
@@ -409,6 +436,42 @@ export function CtaBlock({ sec }) {
 // "Venda de Sementes" -> "venda-de-sementes" (endereço de cada aba, usado nos links do menu)
 export const tabSlug = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
+// Barra de abas que rola de lado: quando tem mais abas do que cabe, aparecem as setas
+function useHScroll(ref, dep) {
+  const [st, setSt] = useState({ over: false, start: true, end: false });
+  const measure = () => {
+    const el = ref.current;
+    if (!el) return;
+    setSt({ over: el.scrollWidth > el.clientWidth + 4, start: el.scrollLeft <= 4, end: el.scrollLeft >= el.scrollWidth - el.clientWidth - 4 });
+  };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dep]);
+  const go = (dir) => {
+    const el = ref.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: 'smooth' });
+  };
+  return { ...st, measure, go };
+}
+
+function TabArrows({ hs, dark }) {
+  if (!hs.over) return null;
+  const arrow = `w-10 h-10 rounded-full border flex items-center justify-center transition-all active:scale-95 disabled:opacity-35 ${dark ? 'border-white/25 text-white hover:bg-white hover:text-sif-dark' : 'border-gray-200 bg-white text-sif-ink hover:bg-sif-green hover:text-white hover:border-sif-green'}`;
+  return (
+    <div className="mt-3 flex justify-end gap-2">
+      <button type="button" aria-label="Abas anteriores" onClick={() => hs.go(-1)} disabled={hs.start} className={arrow}><ChevronLeft size={18} /></button>
+      <button type="button" aria-label="Próximas abas" onClick={() => hs.go(1)} disabled={hs.end} className={arrow}><ChevronRight size={18} /></button>
+    </div>
+  );
+}
+
 export function TabsBlock({ sec, dark }) {
   // aba vale se tem título, texto ou mídia (conteúdo antigo às vezes é só uma imagem)
   const tabs = (sec.tabs || []).filter(t => t && (t.title || htmlToText(t.content || '').trim() || /<(img|iframe|video)/i.test(t.content || '')));
@@ -416,6 +479,8 @@ export function TabsBlock({ sec, dark }) {
   const cur = tabs[Math.min(active, tabs.length - 1)];
   const boxRef = useRef(null);
   const areaRef = useRef(null); // lista de abas + card: o "início" para onde a página volta
+  const barRef = useRef(null);
+  const hs = useHScroll(barRef, sec.tabs?.length);
   const { hash, key: navKey } = useLocation();
   // Ao trocar de aba, a página volta para o início do card (quem leu até o fim do
   // texto anterior começa o novo tópico do topo). Se o início já está à vista, não rola.
@@ -462,7 +527,8 @@ export function TabsBlock({ sec, dark }) {
     return (
       <div ref={boxRef}>
         <BlockHeader sec={sec} dark={dark} />
-        <div ref={areaRef} className="-mx-6 px-6 overflow-x-auto no-scrollbar mb-5">
+        <div ref={areaRef} className="mb-5">
+        <div ref={barRef} onScroll={hs.measure} className="-mx-6 px-6 overflow-x-auto no-scrollbar">
           <div role="tablist" className={`inline-flex gap-1 p-1.5 rounded-full ${dark ? 'bg-white/10' : 'bg-white shadow-card'}`}>
             {tabs.map((t, i) => (
               <button key={i} type="button" role="tab" aria-selected={active === i} onClick={() => pick(i)}
@@ -474,6 +540,8 @@ export function TabsBlock({ sec, dark }) {
             ))}
           </div>
         </div>
+        <TabArrows hs={hs} dark={dark} />
+        </div>
         {panel('md:min-h-[420px]')}
       </div>
     );
@@ -484,8 +552,9 @@ export function TabsBlock({ sec, dark }) {
       <BlockHeader sec={sec} dark={dark} />
       <div ref={areaRef} className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         {/* lista de abas: no celular desliza para o lado; no computador, coluna à esquerda */}
-        <div role="tablist" aria-orientation="vertical"
-          className="lg:col-span-4 -mx-6 px-6 lg:mx-0 lg:px-0 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar lg:overflow-visible lg:sticky lg:top-40">
+        <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-40">
+        <div ref={barRef} onScroll={hs.measure} role="tablist" aria-orientation="vertical"
+          className="-mx-6 px-6 lg:mx-0 lg:px-0 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar lg:overflow-visible">
           {tabs.map((t, i) => {
             const on = active === i;
             return (
@@ -499,6 +568,8 @@ export function TabsBlock({ sec, dark }) {
               </button>
             );
           })}
+        </div>
+        <div className="lg:hidden"><TabArrows hs={hs} dark={dark} /></div>
         </div>
         <div className="lg:col-span-8 min-w-0">{panel('lg:min-h-[360px]')}</div>
       </div>
