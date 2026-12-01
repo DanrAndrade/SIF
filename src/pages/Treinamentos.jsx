@@ -9,7 +9,7 @@ import { TREINAMENTOS_TEXTS, withTexts } from '../utils/pageTextDefaults';
 import { usePageConfig } from '../hooks/usePageConfig';
 import { Calendar, MapPin, ArrowRight, BookOpen, Clock, Award, X, MessageSquare, Play, ChevronDown } from 'lucide-react';
 import Button from '../components/ui/Button';
-import { API_BASE_URL, getImageUrl } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, cardImageOf } from '../apiConfig';
 
 const HERO_DEFAULTS = {
   hero_image: '',
@@ -107,7 +107,7 @@ export default function Treinamentos() {
                   >
                     <div className="h-64 relative overflow-hidden bg-gray-100">
                       <img
-                        src={getImageUrl(training.image_url, 800)}
+                        src={getImageUrl(cardImageOf(training), 800)}
                         alt={training.title}
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                         loading="lazy"

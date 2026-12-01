@@ -6,6 +6,7 @@ import { projectStatusColor } from '../../utils/helpers';
 import Button from '../../components/admin/kit/AdminButton'; // botão do painel (sem a seta do site)
 import QuillEditor from '../../components/admin/QuillEditor';
 import ImageUploadArea from '../../components/admin/ImageUploadArea';
+import CardImageField from '../../components/admin/CardImageField';
 import ContentSections from '../../components/admin/ContentSections';
 import PageHeaderForm from '../../components/admin/PageHeaderForm';
 import PageTextsForm from '../../components/admin/PageTextsForm';
@@ -89,7 +90,7 @@ export default function EventosAdmin() {
       time: extra.time || event.time || '',
       location: event.location || '', video_url: event.video_url || '',
       status: normStatus(event.status),
-      image_url: event.image_url || '', imageFile: null, sections,
+      image_url: event.image_url || '', imageFile: null, sections, card_image: extra.card_image || '',
       cta_url: extra.cta_url || '', cta_label: extra.cta_label || '', summary: extra.summary || '',
     });
     setPreview(event.image_url || null);
@@ -137,7 +138,7 @@ export default function EventosAdmin() {
     // Programação e PDFs antigos (tabs, pdf1..3) já foram trazidos para os blocos ao abrir; saem daqui
     // para não voltarem a aparecer se a equipe apagar todos os blocos.
     const prevExtra = (() => { try { const o = JSON.parse(events.find(x => x.id == editingId)?.extra_data || '{}') || {}; ['tabs', 'pdf1_url', 'pdf1_title', 'pdf2_url', 'pdf2_title', 'pdf3_url', 'pdf3_title'].forEach(k => delete o[k]); return o; } catch { return {}; } })();
-    fd.append('extra_data', JSON.stringify({ ...(editingId ? prevExtra : {}), sections: formData.sections, time: formData.time,
+    fd.append('extra_data', JSON.stringify({ ...(editingId ? prevExtra : {}), sections: formData.sections, time: formData.time, card_image: formData.card_image || '',
       cta_url: formData.cta_url.trim(), cta_label: formData.cta_label.trim(), summary: formData.summary.trim() }));
     if (editingId) fd.append('id', editingId);
     if (formData.imageFile) fd.append('image', formData.imageFile);
@@ -282,6 +283,7 @@ export default function EventosAdmin() {
                   <input className="w-full p-4 bg-gray-50 rounded-xl font-medium text-sm outline-none border focus:border-[#007a3d]" placeholder="https://youtube.com/..." value={formData.video_url} onChange={e => setFormData(f => ({...f, video_url: e.target.value}))} />
                 </div>
               </div>
+              <div className="space-y-4">
               <ImageUploadArea
                 preview={preview}
                 onFileChange={handleImageFile}
@@ -290,6 +292,8 @@ export default function EventosAdmin() {
                 label="Foto de Capa (opcional)"
                 hint="Sem foto = sem foto no site"
               />
+                <CardImageField value={formData.card_image} onChange={(url) => setFormData(f => ({ ...f, card_image: url }))} />
+              </div>
             </div>
 
             <div className="space-y-2">

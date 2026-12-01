@@ -10,7 +10,7 @@ import { EmbIntro, EmbAreas, EmbSteps, EmbTextDoc, EmbTeam, EmbCommittee, EmbLog
 import { usePageTitle } from '../hooks/usePageTitle';
 import { usePageConfig } from '../hooks/usePageConfig';
 import { pageSectionOrder } from '../utils/sectionOrder';
-import { API_BASE_URL, getImageUrl, heroW } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, heroW, cardImageOf } from '../apiConfig';
 import { getEffectiveProjectStatus } from '../utils/helpers';
 import { EMBRAPII_DEFAULTS, EMBRAPII_HERO_DEFAULTS } from '../utils/embrapiiDefaults';
 import { buttonClass, BtnArrow } from '../components/ui/Button';
@@ -117,9 +117,9 @@ export default function ProjetosEmbrapii() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {shownProjects.map(p => (
                 <Link key={p.id} to={`/projetos/${p.slug}`} className="group bg-white rounded-card overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-500 flex flex-col">
-                  {p.image_url && (
+                  {cardImageOf(p) && (
                     <div className="h-44 overflow-hidden bg-gray-100">
-                      <img src={getImageUrl(p.image_url, 800)} alt={p.title} loading="lazy" className="w-full h-full object-cover" />
+                      <img src={getImageUrl(cardImageOf(p), 800)} alt={p.title} loading="lazy" className="w-full h-full object-cover" />
                     </div>
                   )}
                   <div className="p-7 flex-grow flex flex-col">

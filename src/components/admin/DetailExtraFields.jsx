@@ -1,4 +1,5 @@
 import React from 'react';
+import CardImageField from './CardImageField';
 
 // Campos extras das páginas de Treinamento e Treinamento In-Company
 // (formato, local, botão de inscrição e frase do topo). Ficam guardados em
@@ -39,6 +40,7 @@ export default function DetailExtraFields({ value, onChange, ctaHint = 'Quero me
           <input className={input} placeholder={ctaHint} value={value.cta_label || ''} onChange={set('cta_label')} />
         </div>
       </div>
+      <CardImageField value={value.card_image} onChange={(url) => onChange({ card_image: url })} />
       <div className="space-y-2">
         <label className={label}>Frase de apresentação no topo (opcional)</label>
         <textarea rows={2} maxLength={260} className={`${input} resize-y`} placeholder="Uma ou duas frases que aparecem embaixo do título" value={value.summary || ''} onChange={set('summary')} />
@@ -51,7 +53,7 @@ export default function DetailExtraFields({ value, onChange, ctaHint = 'Quero me
 export const readDetailExtra = (raw) => {
   let o = {};
   try { o = (typeof raw === 'string' ? JSON.parse(raw || '{}') : raw) || {}; } catch { o = {}; }
-  return { modality: o.modality || '', cta_url: o.cta_url || '', cta_label: o.cta_label || '', summary: o.summary || '' };
+  return { modality: o.modality || '', cta_url: o.cta_url || '', cta_label: o.cta_label || '', summary: o.summary || '', card_image: o.card_image || '' };
 };
 
 // Monta o extra_data para gravar: mantém chaves que já existiam e grava as do formulário
@@ -65,5 +67,6 @@ export const buildDetailExtra = (prevRaw, form) => {
     cta_url: String(form.cta_url || '').trim(),
     cta_label: String(form.cta_label || '').trim(),
     summary: String(form.summary || '').trim(),
+    card_image: form.card_image || '',
   });
 };

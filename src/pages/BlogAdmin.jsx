@@ -8,6 +8,7 @@ import { Trash2, Edit3, X, Plus, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import Button from '../components/admin/kit/AdminButton';
 import QuillEditor from '../components/admin/QuillEditor';
 import ImageUploadArea from '../components/admin/ImageUploadArea';
+import CardImageField from '../components/admin/CardImageField';
 import ContentSections from '../components/admin/ContentSections';
 import PageHeaderForm from '../components/admin/PageHeaderForm';
 import { API_BASE_URL, getImageUrl } from '../apiConfig';
@@ -39,7 +40,7 @@ export default function BlogAdmin() {
   const [view, setView] = useState('list');
   const [editingId, setEditingId] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [formData, setFormData] = useState({ title: '', content: '', imageFile: null, sections: [], gt_id: '', responsavel_ids: [] });
+  const [formData, setFormData] = useState({ title: '', content: '', imageFile: null, card_image: '', sections: [], gt_id: '', responsavel_ids: [] });
   // Permissões: quem tem o módulo Blog (ou é admin) publica em qualquer lugar;
   // responsável por GT publica só no blog dos seus grupos.
   const { user: me } = useAdminUser();
@@ -120,14 +121,14 @@ export default function BlogAdmin() {
       const fullPost = await res.json();
       if (!fullPost?.id) throw new Error('Publicação não encontrada');
 
-      let sections = [];
+      let sections = [], card_image = '';
       if (fullPost.extra_data) {
-        try { sections = JSON.parse(fullPost.extra_data).sections || []; } catch {}
+        try { const ex = JSON.parse(fullPost.extra_data) || {}; sections = ex.sections || []; card_image = ex.card_image || ''; } catch {}
       }
       setEditingId(fullPost.id);
       let respIds = [];
       try { respIds = JSON.parse(fullPost.responsavel_ids || '[]'); } catch {}
-      setFormData({ title: fullPost.title || '', content: fullPost.content || '', imageFile: null, sections, gt_id: fullPost.gt_id || '', responsavel_ids: Array.isArray(respIds) ? respIds.map(Number) : [] });
+      setFormData({ title: fullPost.title || '', content: fullPost.content || '', imageFile: null, card_image, sections, gt_id: fullPost.gt_id || '', responsavel_ids: Array.isArray(respIds) ? respIds.map(Number) : [] });
       setSelectedTags(fullPost.tags ? fullPost.tags.split(',').map(t => t.trim()).filter(Boolean) : []);
       setPreview(fullPost.image_url ? getImageUrl(fullPost.image_url) : null);
       setView('form');
@@ -151,7 +152,7 @@ export default function BlogAdmin() {
     data.append('title', formData.title.trim());
     data.append('content', formData.content);
     data.append('tags', selectedTags.join(', '));
-    data.append('extra_data', JSON.stringify({ sections: formData.sections }));
+    data.append('extra_data', JSON.stringify({ sections: formData.sections, card_image: formData.card_image || '' }));
     data.append('gt_id', formData.gt_id || '');
     data.append('responsavel_ids', JSON.stringify(formData.responsavel_ids || []));
     if (editingId) data.append('id', editingId);
@@ -170,7 +171,7 @@ export default function BlogAdmin() {
   const resetForm = () => {
     if (preview && preview.startsWith('blob:')) URL.revokeObjectURL(preview);
     setEditingId(null); setPreview(null);
-    setFormData({ title: '', content: '', imageFile: null, sections: [], gt_id: '', responsavel_ids: [] });
+    setFormData({ title: '', content: '', imageFile: null, card_image: '', sections: [], gt_id: '', responsavel_ids: [] });
     setSelectedTags([]); setView('list'); setError(null);
   };
 
@@ -263,6 +264,7 @@ export default function BlogAdmin() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-4">
               <ImageUploadArea
                 preview={preview}
                 onFileChange={file => {
@@ -275,6 +277,8 @@ export default function BlogAdmin() {
                 label="Imagem de Capa (Hero)"
                 hint="Máximo 10MB (JPG, PNG, WebP)"
               />
+                <CardImageField value={formData.card_image} onChange={(url) => setFormData(f => ({ ...f, card_image: url }))} />
+              </div>
               <div className="space-y-3">
                 <label className="text-[10px] font-bold uppercase text-gray-400 tracking-widest ml-1">Tags do Artigo</label>
                 <div className="flex flex-wrap gap-2">

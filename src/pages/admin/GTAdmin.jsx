@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useConfirm, AdminPage, AdminCard, PrimaryButton, SecondaryButton, ItemActions, useDirty, SaveButton, ImageField, useCanLeave, Field } from '../../components/admin/kit';
 import { X, Plus } from 'lucide-react';
 import ImageUploadArea from '../../components/admin/ImageUploadArea';
+import CardImageField from '../../components/admin/CardImageField';
 import ContentSections from '../../components/admin/ContentSections';
 import { withGtDefaults, normalizeSections, htmlExcerpt } from '../../components/sections/sectionTypes';
 import PageHeaderForm from '../../components/admin/PageHeaderForm';
@@ -280,6 +281,7 @@ export default function GTAdmin() {
                   </div>
                 </div>
               </div>
+              <div className="space-y-4">
               <ImageUploadArea
                 preview={preview}
                 onFileChange={file => { setPreview(URL.createObjectURL(file)); setFormData(f => ({...f, removeImage: false, imageFile: file})); }}
@@ -287,6 +289,8 @@ export default function GTAdmin() {
                 height="h-44"
                 label="Foto de Capa do Grupo"
               />
+                <CardImageField value={formData.extraRest?.card_image} onChange={(url) => setFormData(f => ({ ...f, extraRest: { ...(f.extraRest || {}), card_image: url } }))} />
+              </div>
             </div>
 
             <div className="space-y-2">

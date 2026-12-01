@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar } from 'lucide-react';
-import { API_BASE_URL, getImageUrl } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, cardImageOf } from '../apiConfig';
 import { BlockHeader } from './sections/SectionBlocks';
 import { buttonClass, BtnArrow } from './ui/Button';
 import { htmlExcerpt } from './sections/sectionTypes';
@@ -47,8 +47,8 @@ function PostCard({ post }) {
   return (
     <Link to={`/blog/${post.slug}`} className="group rounded-card overflow-hidden bg-white shadow-card hover:shadow-card-hover border border-gray-100 flex flex-col transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-1">
       <div className="aspect-[16/10] overflow-hidden bg-gray-100">
-        {post.image_url
-          ? <img src={getImageUrl(post.image_url, 640)} alt={post.title} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        {cardImageOf(post)
+          ? <img src={getImageUrl(cardImageOf(post), 640)} alt={post.title} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
           : <div className="w-full h-full bg-gradient-to-br from-[var(--accent,#007a3d)] to-[#0b3320]" />}
       </div>
       <div className="p-5 md:p-6 flex flex-col flex-grow">

@@ -172,6 +172,18 @@ const UNSPLASH = /^https:\/\/images\.unsplash\.com\//;
 export const heroW = (desk = 1920) =>
   (typeof window !== 'undefined' && window.innerWidth < 768 ? Math.min(desk, 960) : desk);
 
+// Imagem do CARD de uma publicação (blog, GT, treinamento, evento, projeto): a "imagem do card"
+// escolhida no painel (extra_data.card_image) ou, se não houver, a imagem principal.
+export const cardImageOf = (item) => {
+  if (!item) return '';
+  if (item.card_image) return item.card_image;
+  try {
+    const ex = typeof item.extra_data === 'string' ? JSON.parse(item.extra_data || '{}') : item.extra_data;
+    if (ex && ex.card_image) return ex.card_image;
+  } catch { /* extra_data inválido: usa a imagem principal */ }
+  return item.image_url || '';
+};
+
 export const getImageUrl = (path, w) => {
   if (!path) return null;
   if (w && UNSPLASH.test(path)) return /[?&]w=\d+/.test(path) ? path.replace(/([?&])w=\d+/, `$1w=${w}`) : path;

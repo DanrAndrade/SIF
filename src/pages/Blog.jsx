@@ -6,7 +6,7 @@ import Footer from '../components/Footer';
 import EditablePageHero from '../components/EditablePageHero';
 import { Calendar, ArrowRight, ChevronDown, AlertCircle, RefreshCw } from 'lucide-react';
 import { buttonClass, BtnArrow } from '../components/ui/Button';
-import { API_BASE_URL, getImageUrl, toDate } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, toDate, cardImageOf } from '../apiConfig';
 
 const API_URL = `${API_BASE_URL}/blog.php`;
 
@@ -92,9 +92,9 @@ export default function Blog() {
               >
                 <div className="relative h-64 overflow-hidden bg-gray-100">
                   <img 
-                    src={post.image_url ? getImageUrl(post.image_url, 800) : null}
+                    src={cardImageOf(post) ? getImageUrl(cardImageOf(post), 800) : null}
                     alt={post.title}
-                    className={`w-full h-full object-cover transition-transform group-hover:scale-105 ${!post.image_url ? 'hidden' : ''}`}
+                    className={`w-full h-full object-cover transition-transform group-hover:scale-105 ${!cardImageOf(post) ? 'hidden' : ''}`}
                     loading="lazy"
                   />
                 </div>

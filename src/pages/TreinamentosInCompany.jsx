@@ -8,7 +8,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import EditablePageHero from '../components/EditablePageHero';
 import { ArrowRight, BookOpen, Clock, Play } from 'lucide-react';
-import { API_BASE_URL, getImageUrl } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, cardImageOf } from '../apiConfig';
 
 const HERO_DEFAULTS = {
   hero_image: '',
@@ -97,7 +97,7 @@ export default function TreinamentosInCompany() {
                 >
                   <div className="h-64 relative overflow-hidden bg-gray-100">
                     <img
-                      src={getImageUrl(training.image_url, 800)}
+                      src={getImageUrl(cardImageOf(training), 800)}
                       alt={training.title}
                       className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                       loading="lazy"

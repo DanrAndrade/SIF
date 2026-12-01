@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import EditablePageHero from '../components/EditablePageHero';
 import { ArrowRight, Layers, Target, Activity, ShieldCheck, Zap, Globe, Microscope } from 'lucide-react';
-import { API_BASE_URL, getImageUrl, htmlToText } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, htmlToText, cardImageOf } from '../apiConfig';
 import GlowCta from '../components/ui/GlowCta';
 import { usePageConfig } from '../hooks/usePageConfig';
 import { GT_LIST_TEXTS, withTexts } from '../utils/pageTextDefaults';
@@ -109,13 +109,13 @@ export default function GruposTematicos() {
 // Card do grupo: foto (ou a cor do grupo) ocupando o card todo, com o texto
 // por cima. Foto quebrada cai na versão com a cor do grupo.
 function GtCard({ gt, Icon, btnLabel = 'Saiba mais' }) {
-  const [imgOk, setImgOk] = useState(!!gt.image_url);
+  const [imgOk, setImgOk] = useState(!!cardImageOf(gt));
   const color = gt.color || '#007a3d';
   return (
     <Link to={`/grupos-tematicos/${gt.slug}`}
       className="group relative block h-[260px] sm:h-[340px] md:h-[420px] rounded-card md:rounded-panel overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#7FBA00]">
       {imgOk ? (
-        <img src={getImageUrl(gt.image_url, 800)} alt="" loading="lazy" decoding="async" onError={() => setImgOk(false)}
+        <img src={getImageUrl(cardImageOf(gt), 800)} alt="" loading="lazy" decoding="async" onError={() => setImgOk(false)}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
       ) : (
         <div className="absolute inset-0" style={{ background: `linear-gradient(150deg, ${color} 0%, #0b3320 85%)` }}>

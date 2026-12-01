@@ -6,6 +6,7 @@ import { Plus, Edit3, Trash2, X, Image as ImageIcon, Eye, EyeOff } from 'lucide-
 import Button from '../../components/admin/kit/AdminButton'; // botão do painel (sem a seta do site)
 import QuillEditor from '../../components/admin/QuillEditor';
 import ImageUploadArea from '../../components/admin/ImageUploadArea';
+import CardImageField from '../../components/admin/CardImageField';
 import ContentSections from '../../components/admin/ContentSections';
 import { Field } from '../../components/admin/sections/BlockEditors';
 import { FichaEditor } from '../../components/admin/sections/ProjectEditors';
@@ -60,13 +61,14 @@ export default function ProjetosAdmin() {
 
   const handleEdit = async (p) => {
     if (!(await canLeave())) return; // cabeçalho/contato com edição não salva
-    let sections = null, lead = '', ficha = [];
+    let sections = null, lead = '', ficha = [], card_image = '';
     if (p.extra_data) {
       try {
         const ex = JSON.parse(p.extra_data) || {};
         const s = ex.sections; sections = Array.isArray(s) && s.length > 0 ? s : null;
         lead = typeof ex.lead === 'string' ? ex.lead : '';
         ficha = Array.isArray(ex.ficha) ? ex.ficha : [];
+        card_image = ex.card_image || '';
       } catch {}
     }
     if (!sections) {
@@ -81,7 +83,7 @@ export default function ProjetosAdmin() {
       title: p.title, description: p.description || '', tag: p.tag || '',
       lab: p.lab || '', status: normStatus(p.status),
       data_limite: p.data_limite || '', link_url: p.link_url || '',
-      image_url: p.image_url || '', imageFile: null, sections, lead, ficha,
+      image_url: p.image_url || '', imageFile: null, sections, lead, ficha, card_image,
     });
     setPreview(p.image_url ? getImageUrl(p.image_url) : null);
     setView('form');
@@ -121,7 +123,7 @@ export default function ProjetosAdmin() {
     fd.append('status', form.status);
     fd.append('data_limite', form.data_limite || '');
     fd.append('link_url', form.link_url);
-    fd.append('extra_data', JSON.stringify({ sections: form.sections, lead: form.lead || '', ficha: (form.ficha || []).filter(r => r && (r.label || r.value)) }));
+    fd.append('extra_data', JSON.stringify({ sections: form.sections, card_image: form.card_image || '', lead: form.lead || '', ficha: (form.ficha || []).filter(r => r && (r.label || r.value)) }));
     if (editingId) fd.append('id', editingId);
     if (form.imageFile) fd.append('image', form.imageFile);
     if (editingId && form.removeImage && !form.imageFile) fd.append('remove_image', '1'); // imagem removida no formulário
@@ -228,6 +230,7 @@ export default function ProjetosAdmin() {
               </div>
             </div>
 
+            <div className="space-y-4">
             <ImageUploadArea
               preview={preview}
               onFileChange={file => { setPreview(URL.createObjectURL(file)); setForm(f => ({...f, removeImage: false, imageFile: file})); }}
@@ -235,6 +238,8 @@ export default function ProjetosAdmin() {
               height="h-48"
               label="Imagem de Capa"
             />
+              <CardImageField value={form.card_image} onChange={(url) => setForm(f => ({ ...f, card_image: url }))} />
+            </div>
 
             <div className="p-5 bg-gray-50 border border-gray-200 rounded-2xl space-y-5">
               <div>

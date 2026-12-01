@@ -7,7 +7,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import EditablePageHero from '../components/EditablePageHero';
 import { ArrowRight, ChevronDown, Clock } from 'lucide-react';
-import { API_BASE_URL, getImageUrl } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, cardImageOf } from '../apiConfig';
 import { getEffectiveProjectStatus, STATUS_DOT } from '../utils/helpers';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -34,10 +34,10 @@ function formatDate(dateStr) {
 function ProjetoCard({ proj }) {
   return (
     <Link to={`/projetos/${proj.slug}`} className="bg-white rounded-panel overflow-hidden shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-2 transition-all duration-500 group flex flex-col block">
-      {proj.image_url && (
+      {cardImageOf(proj) && (
         <div className="h-48 overflow-hidden bg-gray-100">
           <img
-            src={getImageUrl(proj.image_url, 800)}
+            src={getImageUrl(cardImageOf(proj), 800)}
             alt={proj.title}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"
