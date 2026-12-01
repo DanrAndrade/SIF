@@ -84,6 +84,11 @@ if ($method === 'GET') {
     // Só para páginas que existem — evita criar arquivos para nomes inventados.
     if ($row) writeBootCache($page, $data);
 
+    // ?flags=1: só os interruptores "_hidden" (o menu precisa saber apenas quais abas estão escondidas)
+    if (isset($_GET['flags'])) {
+        $data = array_filter($data, fn($k) => is_string($k) && substr($k, -7) === '_hidden', ARRAY_FILTER_USE_KEY);
+    }
+
     // ETag: permite que o navegador receba 304 (sem corpo) quando nada mudou,
     // e o conteúdo novo assim que o admin editar. Conteúdo público — sem login.
     $json = json_encode($data, JSON_UNESCAPED_UNICODE);

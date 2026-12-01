@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Phone, ChevronRight, User, ChevronDown, ExternalLink } from 'lucide-react';
 import logoSif from '../assets/sif.svg';
 import { useEincolActive } from '../hooks/useEincolActive';
-import { usePageConfig } from '../hooks/usePageConfig';
+import { useTabFlags } from '../hooks/useTabFlags';
 import { buttonClass, BtnArrow } from './ui/Button';
 
 // adaptive: o texto do menu (sem fundo) usa a cor --sif-nav-fg, que a página
@@ -26,8 +26,8 @@ export default function Navbar({ scrolled: forceScrolled, adaptive = false }) {
   const [mobileExpanded, setMobileExpanded] = useState(null);
   const eincolActive = useEincolActive();
   // Abas de Produtos e Serviços escondidas no painel saem do menu
-  const { config: prodCfg } = usePageConfig('produtos');
-  const tabOn = (id) => !prodCfg?.[`${id}_hidden`];
+  const prodFlags = useTabFlags('produtos');
+  const tabOn = (id) => !prodFlags?.[`${id}_hidden`];
 
   useEffect(() => {
     let lastY = window.scrollY, raf = 0;

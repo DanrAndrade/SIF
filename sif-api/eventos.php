@@ -27,7 +27,15 @@ if ($method == 'GET') {
             $stmt = $pdo->query("SELECT * FROM eventos ORDER BY created_at DESC");
         } else {
             // Lista pública: só o que o card usa (o conteúdo completo vem ao abrir o evento)
-            $stmt = $pdo->query("SELECT id, slug, title, `date`, event_date, `time`, location, image_url, status, active, created_at FROM eventos WHERE active = 1 ORDER BY created_at DESC");
+            $rows = $pdo->query("SELECT id, slug, title, `date`, event_date, `time`, location, image_url, extra_data, status, active, created_at FROM eventos WHERE active = 1 ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as &$r) {
+                $x = json_decode($r['extra_data'] ?? '', true);
+                $r['card_image'] = is_array($x) ? (string)($x['card_image'] ?? '') : '';
+                unset($r['extra_data']);
+            }
+            unset($r);
+            echo json_encode($rows);
+            exit;
         }
         echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
     }

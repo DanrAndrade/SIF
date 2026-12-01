@@ -59,7 +59,17 @@ if ($method === 'GET') {
             // Tela de GTs do painel (mine=1): responsável sem o módulo "gt" vê só os seus grupos
             if (isset($_GET['mine']) && !sif_can('gt')) $rows = array_values(array_filter($rows, fn($g) => sif_gt_can_edit($g['id'])));
         } else {
-            $rows = $pdo->query("SELECT * FROM gt WHERE active = 1 ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
+            // Lista pública: só o que o card mostra (o conteúdo completo vem ao abrir o grupo)
+            $rows = $pdo->query("SELECT id, slug, title, description, icon, color, image_url, extra_data FROM gt WHERE active = 1 ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as &$g) {
+                $x = json_decode($g['extra_data'] ?? '', true);
+                $g['extra_data'] = json_encode(['summary' => is_array($x) ? (string)($x['summary'] ?? '') : '', 'card_image' => is_array($x) ? (string)($x['card_image'] ?? '') : ''], JSON_UNESCAPED_UNICODE);
+                $txt = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)$g['description']), ENT_QUOTES, 'UTF-8')));
+                $g['description'] = mb_substr($txt, 0, 400);
+            }
+            unset($g);
+            echo json_encode($rows);
+            exit;
         }
         echo json_encode(sif_gt_attach_resp($pdo, $rows));
     }

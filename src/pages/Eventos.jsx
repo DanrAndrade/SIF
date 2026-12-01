@@ -10,7 +10,7 @@ import EditablePageHero from '../components/EditablePageHero';
 import { EVENTOS_TEXTS, withTexts } from '../utils/pageTextDefaults';
 import { usePageConfig } from '../hooks/usePageConfig';
 import { Calendar, MapPin, ArrowRight, Clock, Sparkles } from 'lucide-react';
-import { API_BASE_URL, getImageUrl } from '../apiConfig';
+import { API_BASE_URL, getImageUrl, cardImageOf } from '../apiConfig';
 import { useEincolActive } from '../hooks/useEincolActive';
 
 const HERO_DEFAULTS = {
@@ -61,10 +61,10 @@ function EventoCard({ ev, faded = false, badgeOpen = 'Inscrições Abertas', bad
       to={`/eventos/${ev.slug}`}
       className={`bg-white rounded-panel overflow-hidden shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-2 transition-all duration-500 group flex flex-col block ${faded ? 'opacity-80 hover:opacity-100' : ''}`}
     >
-      {ev.image_url && (
+      {cardImageOf(ev) && (
         <div className="h-48 overflow-hidden bg-gray-100">
           <img
-            src={getImageUrl(ev.image_url, 800)}
+            src={getImageUrl(cardImageOf(ev), 800)}
             alt={ev.title}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"

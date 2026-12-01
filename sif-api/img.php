@@ -50,7 +50,7 @@ if (!$canWebp && !$canJpeg) {
 
 $ext      = $canWebp ? 'webp' : 'jpg';
 $mtime    = filemtime($file);
-$key      = sha1($src . '|' . $mtime . '|' . $w);
+$key      = sha1($src . '|' . $mtime . '|' . $w . '|q2');
 $cacheDir = __DIR__ . '/cache/img';
 $cached   = $cacheDir . '/' . $key . '.' . $ext;
 
@@ -108,7 +108,10 @@ imagedestroy($im);
 
 if (!is_dir($cacheDir)) @mkdir($cacheDir, 0755, true);
 $tmp = $cached . '.' . getmypid() . '.tmp';
-$ok = $ext === 'webp' ? @imagewebp($dst, $tmp, 78) : @imagejpeg($dst, $tmp, 80);
+// fotos largas (topo das páginas) aceitam mais compressão sem diferença visível
+$qWebp = $w >= 1600 ? 66 : ($w >= 1024 ? 72 : 78);
+$qJpeg = $w >= 1600 ? 72 : ($w >= 1024 ? 76 : 80);
+$ok = $ext === 'webp' ? @imagewebp($dst, $tmp, $qWebp) : @imagejpeg($dst, $tmp, $qJpeg);
 imagedestroy($dst);
 if ($ok && @rename($tmp, $cached)) $send($cached, $type);
 
