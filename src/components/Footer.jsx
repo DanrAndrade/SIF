@@ -52,7 +52,7 @@ export default function Footer() {
             {/* COLUNA 2: Navegação */}
             <div className="md:col-span-3 space-y-6">
               <h4 className="text-lg font-semibold tracking-wide text-white/90">{c.nav_title}</h4>
-              <ul className="space-y-3">
+              <ul className="space-y-1 md:space-y-3">
                 {navLinks.filter(l => l && l.label).map((l, i) => <FooterLink key={i} to={l.link} text={l.label} />)}
               </ul>
             </div>
@@ -70,13 +70,13 @@ export default function Footer() {
                 {c.phone && (
                   <li className="flex items-center gap-3 text-white/70">
                     <Phone className="text-[#7FBA00] shrink-0" size={20} />
-                    <a href={`tel:${c.phone.replace(/\D/g, '')}`} className="hover:text-white">{c.phone}</a>
+                    <a href={`tel:${c.phone.replace(/\D/g, '')}`} className="inline-block py-1.5 md:py-0 hover:text-white">{c.phone}</a>
                   </li>
                 )}
                 {c.email && (
                   <li className="flex items-center gap-3 text-white/70">
                     <Mail className="text-[#7FBA00] shrink-0" size={20} />
-                    <a href={`mailto:${c.email}`} className="hover:text-white">{c.email}</a>
+                    <a href={`mailto:${c.email}`} className="inline-block py-1.5 md:py-0 hover:text-white">{c.email}</a>
                   </li>
                 )}
               </ul>
@@ -122,7 +122,7 @@ function FooterLink({ to, text }) {
     <li>
       <SmartLink
         href={to}
-        className="text-white/70 hover:text-[#7FBA00] transition-colors inline-block hover:translate-x-1 duration-200"
+        className="text-white/70 hover:text-[#7FBA00] transition-colors inline-block py-1.5 md:py-0 hover:translate-x-1 duration-200"
       >
         {text}
       </SmartLink>

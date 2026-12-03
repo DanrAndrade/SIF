@@ -78,15 +78,29 @@ try {
                 elseif (!empty($data['hero_bg'])) $img = $data['hero_bg'];
 
                 if ($img) {
-                    if (strpos($img, 'http') === 0 || strpos($img, 'data:') === 0) {
-                        $imgUrl = $img;
-                    } elseif (preg_match('#^/(nossa-gente|logos|docs|img)/#', $img)) {
-                        $imgUrl = rtrim($base, '/') . $img;
-                    } else {
-                        $imgUrl = rtrim($base, '/') . '/sif-api/' . ltrim($img, '/');
+                    // Adianta EXATAMENTE o endereço que a página vai pedir (senão a foto
+                    // é baixada duas vezes): celular 960 px, computador 1920 px.
+                    foreach ([['(max-width: 767px)', 960, true], ['(min-width: 768px)', 1920, false]] as [$media, $w, $narrow]) {
+                        if (strpos($img, 'https://images.unsplash.com/') === 0) {
+                            $imgUrl = $img;
+                            if ($narrow) {
+                                $imgUrl = preg_replace('/([?&])w=\d+/', '${1}w=800', $imgUrl, 1);
+                                $imgUrl = preg_replace('/([?&])q=\d+/', '${1}q=65', $imgUrl, 1);
+                            }
+                        } elseif (strpos($img, 'http') === 0 || strpos($img, 'data:') === 0) {
+                            $imgUrl = $img;
+                        } elseif (preg_match('#^/?(uploads|banners|nossa-gente)/[^?\#]+\.(jpe?g|png|webp|gif)$#i', $img)) {
+                            // mesma codificação do encodeURIComponent do site
+                            $src = strtr(rawurlencode(ltrim($img, '/')), ['%21' => '!', '%2A' => '*', '%27' => "'", '%28' => '(', '%29' => ')']);
+                            $imgUrl = $base . 'sif-api/img.php?src=' . $src . '&w=' . $w;
+                        } elseif (preg_match('#^/(nossa-gente|logos|docs|img)/#', $img)) {
+                            $imgUrl = rtrim($base, '/') . $img;
+                        } else {
+                            $imgUrl = $base . 'sif-api/' . ltrim($img, '/');
+                        }
+                        $inject .= '<link rel="preload" as="image" fetchpriority="high" media="' . $media . '" href="'
+                                 . htmlspecialchars($imgUrl, ENT_QUOTES) . '">';
                     }
-                    $inject .= '<link rel="preload" as="image" fetchpriority="high" href="'
-                             . htmlspecialchars($imgUrl, ENT_QUOTES) . '">';
                 }
             }
         }

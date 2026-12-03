@@ -47,6 +47,13 @@ body { font-family: var(--sif-font-sans); overflow-x: hidden; -webkit-tap-highli
 /* Celular: campos com 16px (menos que isso o iPhone dá zoom na página ao tocar) */
 @media (max-width: 767px) { input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; } }
 
+/* Celular: etiquetas de 8 a 10px ficavam difíceis de ler (o painel tem regra própria) */
+@media (max-width: 767px) {
+  body .text-\[8px\]:not([data-keep-style]),
+  body .text-\[9px\]:not([data-keep-style]),
+  body .text-\[10px\]:not([data-keep-style]) { font-size: 11px; }
+}
+
 /* ─── PAINEL: campos mais leves e legíveis ──────────────────────────────
    Texto digitado em peso normal e cinza escuro; rótulos sem o "extra-negrito"
    e sem o cinza claro demais. Vale para o painel inteiro (.sif-admin).

@@ -89,9 +89,9 @@ export default function Services({ sectionRef, trackRef, config = {} }) {
             ))}
         </div>
 
-        <div className="flex md:hidden justify-center items-center gap-3 mt-8 pb-4">
+        <div className="flex md:hidden flex-wrap justify-center items-center mt-8 pb-4">
             {categories.map((_, index) => (
-                <button key={index} type="button" onClick={() => scrollTOIndex(index)} className="group/dot flex items-center justify-center h-11 px-1" aria-label={`Ir para o item ${index + 1}`}><span className={`block rounded-full transition-all duration-300 ${activeIndex === index ? 'w-8 h-2 bg-[#007a3d]' : 'w-2 h-2 bg-gray-300 group-hover/dot:bg-[#007a3d]/50'}`} /></button>
+                <button key={index} type="button" onClick={() => scrollTOIndex(index)} className="group/dot flex items-center justify-center h-11 px-2" aria-label={`Ir para o item ${index + 1}`}><span className={`block rounded-full transition-all duration-300 ${activeIndex === index ? 'w-8 h-2 bg-[#007a3d]' : 'w-2 h-2 bg-gray-300 group-hover/dot:bg-[#007a3d]/50'}`} /></button>
             ))}
         </div>
     </section>

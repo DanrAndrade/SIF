@@ -11,7 +11,8 @@ import { readBootOrCache, writeCache, fetchPageContent } from '../utils/pageBoot
 // Versão "só visual": recebe os campos prontos (usada também no Institucional)
 export function PageHeroView({ cfg, scrollTargetId }) {
   const img = cfg.hero_image || '';
-  const cover = img ? (img.startsWith('http') ? img : getImageUrl(img, heroW())) : '';
+  // foto do Unsplash no computador fica como foi escolhida; no celular é reduzida
+  const cover = img ? (img.startsWith('http') && heroW() >= 1920 ? img : getImageUrl(img, heroW())) : '';
   const title = [cfg.hero_title_line1, cfg.hero_title_highlight].filter(Boolean).join(' ').trim();
   // Sem botão: o de "descer" só levava a uma seção da própria página
   const lines = [cfg.hero_title_line1, cfg.hero_title_highlight].map(t => (t || '').trim()).filter(Boolean);

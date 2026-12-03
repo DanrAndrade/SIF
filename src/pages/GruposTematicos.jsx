@@ -82,7 +82,7 @@ export default function GruposTematicos() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {loading ? (
               Array(6).fill(0).map((_, i) => (
-                <div key={i} className="bg-white h-[260px] sm:h-[340px] md:h-[380px] rounded-card md:rounded-panel animate-pulse shadow-card"></div>
+                <div key={i} className="bg-white h-[320px] sm:h-[340px] md:h-[380px] rounded-card md:rounded-panel animate-pulse shadow-card"></div>
               ))
             ) : loadError ? (
               <LoadError onRetry={() => { setLoading(true); fetchGts(); }} />
@@ -113,7 +113,7 @@ function GtCard({ gt, Icon, btnLabel = 'Saiba mais' }) {
   const color = gt.color || '#007a3d';
   return (
     <Link to={`/grupos-tematicos/${gt.slug}`}
-      className="group relative block h-[260px] sm:h-[340px] md:h-[420px] rounded-card md:rounded-panel overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#7FBA00]">
+      className="group relative block h-[320px] sm:h-[340px] md:h-[420px] rounded-card md:rounded-panel overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#7FBA00]">
       {imgOk ? (
         <img src={getImageUrl(cardImageOf(gt), 800)} alt="" loading="lazy" decoding="async" onError={() => setImgOk(false)}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -123,11 +123,11 @@ function GtCard({ gt, Icon, btnLabel = 'Saiba mais' }) {
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-[#06190f]/95 via-[#06190f]/45 to-transparent" />
 
-      <div className="absolute inset-x-0 bottom-0 p-7 md:p-8 text-white">
+      <div className="absolute inset-x-0 bottom-0 p-6 md:p-8 text-white">
         <h3 className="text-2xl font-semibold leading-tight mb-2">{gt.title}</h3>
         {/* Resumo: sobe ao passar o mouse (no celular aparece sempre) */}
         <div className="sif-reveal-more">
-          <div><p className="text-white/80 text-sm leading-relaxed pb-5">{gtSummary(gt) || htmlToText(gt.description, 220)}</p></div>
+          <div><p className="text-white/80 text-sm leading-relaxed mb-5 line-clamp-4 md:line-clamp-6">{gtSummary(gt) || htmlToText(gt.description, 220)}</p></div>
         </div>
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-sif-lime">
           {btnLabel} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />

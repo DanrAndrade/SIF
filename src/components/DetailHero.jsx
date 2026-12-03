@@ -27,7 +27,7 @@ export default function DetailHero({ cover, accent = '#007a3d', crumbs = [], eye
       {/* sombra suave nas letras: texto legível mesmo em foto clara */}
       <div className="relative w-full sif-container [text-shadow:0_2px_18px_rgba(0,0,0,.45)]">
         <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-xs text-white/60 mb-8">
-          <Link to="/" className="hover:text-white">Início</Link>
+          <Link to="/" className="inline-block py-2 -my-2 hover:text-white">Início</Link>
           {crumbs.map((c, i) => (
             <React.Fragment key={i}><ChevronRight size={12} />{c.to ? <Link to={c.to} className="hover:text-white">{c.label}</Link> : <span>{c.label}</span>}</React.Fragment>
           ))}

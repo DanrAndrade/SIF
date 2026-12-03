@@ -187,7 +187,7 @@ export default function BannerCarousel({ title = 'Destaques' }) {
                                 type="button"
                                 aria-label={`Ir para o banner ${idx + 1}`}
                                 onClick={() => setCurrentIndex(idx)}
-                                className="group/dot flex items-center justify-center h-11 px-1.5"
+                                className="group/dot flex items-center justify-center h-11 px-2.5 md:px-1.5"
                             >
                                 <span className={`block h-1.5 rounded-full transition-all duration-300 shadow-sm ${
                                     currentIndex === idx ? 'bg-white w-8' : 'bg-white/50 w-1.5 group-hover/dot:bg-white'

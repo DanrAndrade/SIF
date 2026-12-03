@@ -186,7 +186,12 @@ export const cardImageOf = (item) => {
 
 export const getImageUrl = (path, w) => {
   if (!path) return null;
-  if (w && UNSPLASH.test(path)) return /[?&]w=\d+/.test(path) ? path.replace(/([?&])w=\d+/, `$1w=${w}`) : path;
+  if (w && UNSPLASH.test(path)) {
+    // No celular: no máximo 800 px e um pouco mais de compressão (fotos de fundo)
+    const narrow = typeof window !== 'undefined' && window.innerWidth < 768;
+    const url = /[?&]w=\d+/.test(path) ? path.replace(/([?&])w=\d+/, `$1w=${narrow ? Math.min(w, 800) : w}`) : path;
+    return narrow ? url.replace(/([?&])q=\d+/, '$1q=65') : url;
+  }
   if (w && RESIZABLE.test(path)) return `${API_BASE_URL}/img.php?src=${encodeURIComponent(path.replace(/^\/+/, ''))}&w=${w}`;
 
   // Ignora links externos, base64 e previews locais

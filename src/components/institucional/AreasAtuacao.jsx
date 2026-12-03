@@ -17,8 +17,8 @@ const AUTOPLAY_MS = 7000;
 
 const photoFor = (area, i) => {
   const own = area?.image || area?.image_url;
-  if (own) return String(own).startsWith('http') ? own : getImageUrl(own, 1400);
-  return FALLBACK_PHOTOS[i % FALLBACK_PHOTOS.length];
+  if (own) return getImageUrl(own, 1400);
+  return getImageUrl(FALLBACK_PHOTOS[i % FALLBACK_PHOTOS.length], 1400);
 };
 
 const pad = (n) => String(n).padStart(2, '0');

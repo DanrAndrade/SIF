@@ -1,10 +1,11 @@
 import React from 'react';
 import { Target, Eye, Heart } from 'lucide-react';
 import PhotoBand from '../ui/PhotoBand';
+import { getImageUrl } from '../../apiConfig';
 
 // Missão, Visão e Valores lado a lado, sobre faixa escura com foto de
 // floresta desfocada (parallax leve), ícones em círculo e divisórias finas.
-const BG = 'https://images.unsplash.com/photo-1509414556967-312906f278a0?q=80&w=1280&auto=format&fit=crop';
+const BG = getImageUrl('https://images.unsplash.com/photo-1509414556967-312906f278a0?q=80&w=1280&auto=format&fit=crop', 1280);
 
 export default function MissionValues({ cfg }) {
   const valores = String(cfg.valores_text || '')
