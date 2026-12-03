@@ -84,9 +84,20 @@ if ($method === 'GET') {
     // Só para páginas que existem — evita criar arquivos para nomes inventados.
     if ($row) writeBootCache($page, $data);
 
-    // ?flags=1: só os interruptores "_hidden" (o menu precisa saber apenas quais abas estão escondidas)
+    // ?flags=1: só o que o menu precisa — abas escondidas ("_hidden") e os submenus
+    // de cada aba (blocos com "nome no submenu"), sem baixar o conteúdo da página
     if (isset($_GET['flags'])) {
+        $menu = [];
+        foreach ($data as $k => $list) {
+            if (!is_string($k) || substr($k, -9) !== '_sections' || !is_array($list)) continue;
+            foreach ($list as $s) {
+                if (!is_array($s) || ($s['visible'] ?? true) === false) continue;
+                $label = trim((string)($s['nav_label'] ?? ''));
+                if ($label !== '') $menu[substr($k, 0, -9)][] = $label;
+            }
+        }
         $data = array_filter($data, fn($k) => is_string($k) && substr($k, -7) === '_hidden', ARRAY_FILTER_USE_KEY);
+        $data['nav_menu'] = (object)$menu;
     }
 
     // ETag: permite que o navegador receba 304 (sem corpo) quando nada mudou,

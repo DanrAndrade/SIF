@@ -1,3 +1,4 @@
+import { tabSlug } from '../../utils/slug';
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -433,8 +434,7 @@ export function CtaBlock({ sec }) {
   );
 }
 
-// "Venda de Sementes" -> "venda-de-sementes" (endereço de cada aba, usado nos links do menu)
-export const tabSlug = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export { tabSlug };
 
 // Barra de abas que rola de lado: quando tem mais abas do que cabe, aparecem as setas
 function useHScroll(ref, dep) {

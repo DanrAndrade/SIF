@@ -1,6 +1,6 @@
 # Pedidos da SIF: o que já foi feito e o que falta
 
-> Atualizado em 24/11/2026. Reúne os pedidos da Camila (Coordenação de Produtos e
+> Atualizado em 03/12/2026. Reúne os pedidos da Camila (Coordenação de Produtos e
 > Serviços) e do Lucas (Comunicação), além das revisões de design do Dan.
 > Legenda: **[feito]** já está no código e no GitHub · **[publicar]** feito, mas ainda
 > não subiu para o servidor · **[pendente]** falta fazer · **[conversar]** depende de
@@ -151,13 +151,37 @@ Tudo **[feito]** e no GitHub (commits `d5dafef` a `9bdec2b`).
 
 ---
 
-## 4. O que falta (resumo)
+## 4. Pedidos de 30/11 a 03/12/2026
 
-- [ ] **Dan:** publicar o zip e o SQL de 24/11 e conferir no ar.
+Tudo **[publicar]**: está no código, mas ainda não subiu para o servidor.
+
+- Eventos ordenados pela data do evento.
+- Bloco Pessoas (palestrantes, convidados) vira carrossel quando há mais de 8; pode ser
+  repetido na página, com o título que a SIF quiser.
+- Eventos: 9 por vez, com "Ver mais eventos".
+- Setas nas barras de abas quando não cabem.
+- Imagem do card separada da foto do topo (blog, GTs, eventos, projetos, treinamentos).
+- Site mais leve (listas, pedidos repetidos e fotos grandes).
+- Submenus de Produtos e Serviços criados e apagados pelo painel: bloco com "Nome no
+  submenu" aparece no menu do site e no topo da aba. As 6 abas principais são páginas
+  fixas.
+- Publicar: `index.html`, `assets/` e `sif-api/` (`eventos.php`, `gt.php`, `img.php`,
+  `page_content.php`) e o `index.php` da raiz (de `public/`). Sem script de banco.
+- Correções do teste no celular: títulos dos cards de GT, foto do topo baixada em dobro,
+  fotos do Unsplash menores no celular, letras pequenas e áreas de toque.
+
+---
+
+## 5. O que falta (resumo)
+
+- [x] Pacote e SQL de 25/11 publicados.
+- [ ] **Dan:** publicar as mudanças da seção 4.
 - [ ] Depois de publicar: criar um GT de demonstração com todos os blocos novos, para a
       SIF ver e copiar o formato.
+- [ ] **SIF:** documento para preencher a aba de Eventos.
+- [ ] **SIF:** alinhar os ajustes das páginas de Projetos e EMBRAPII.
 - [ ] **SIF:** detalhar o item 4 da Home ("Faça parte da SIF" abaixo do Menu).
 - [ ] **SIF:** mandar o conteúdo de Patrocínios e das demais páginas.
-- [ ] **SIF (Lucas):** fotos novas para os topos, vídeo da Home em alta e conteúdo dos GTs
-      e eventos.
+- [ ] **SIF (Lucas):** fotos novas para os topos, vídeo da Home em 1080p ou mais e conteúdo
+      dos GTs e eventos.
 - [ ] **Conversar:** folhinha animada, como trabalho à parte.

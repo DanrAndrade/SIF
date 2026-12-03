@@ -1,10 +1,20 @@
 import { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../apiConfig';
 
-// Interruptores "esconder aba" de uma página (ex.: produtos_hidden...). O menu só precisa
-// disso; baixar a página inteira em todo acesso pesava ~50 KB.
+// O que o menu precisa de uma página: abas escondidas (ex.: germinar_hidden) e os
+// submenus de cada aba (nav_menu). Baixar a página inteira em todo acesso pesava ~50 KB.
 const PREFIX = 'pcflags_';
-const only = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => k.endsWith('_hidden')));
+// Página inteira (vinda do boot) → mesmo formato da resposta com ?flags=1
+const only = (o) => {
+  const out = { nav_menu: {} };
+  Object.entries(o || {}).forEach(([k, v]) => {
+    if (k.endsWith('_hidden')) out[k] = v;
+    if (!k.endsWith('_sections') || !Array.isArray(v)) return;
+    const labels = v.filter(s => s && s.visible !== false).map(s => String(s.nav_label || '').trim()).filter(Boolean);
+    if (labels.length) out.nav_menu[k.slice(0, -9)] = labels;
+  });
+  return out;
+};
 
 function initial(pageKey) {
   try {

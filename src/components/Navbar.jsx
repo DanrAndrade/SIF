@@ -4,7 +4,18 @@ import { Menu, X, Phone, ChevronRight, User, ChevronDown, ExternalLink } from 'l
 import logoSif from '../assets/sif.svg';
 import { useEincolActive } from '../hooks/useEincolActive';
 import { useTabFlags } from '../hooks/useTabFlags';
+import { tabSlug } from '../utils/slug';
 import { buttonClass, BtnArrow } from './ui/Button';
+
+// Abas fixas de Produtos e Serviços (mesma ordem da página)
+const PRODUTOS_TABS = [
+  ['comercial', 'Comercial'],
+  ['germinar', 'Programa Germinar'],
+  ['boletim', 'Boletim Técnico'],
+  ['pd', 'Serviços de P&D'],
+  ['cultivares', 'Proteção de Cultivares'],
+  ['importacao', 'Importação e Exportação'],
+];
 
 // adaptive: o texto do menu (sem fundo) usa a cor --sif-nav-fg, que a página
 // atualiza ao rolar (ex.: topo do projeto, com a foto subindo por trás do menu).
@@ -164,21 +175,18 @@ export default function Navbar({ scrolled: forceScrolled, adaptive = false }) {
     { 
       name: 'Produtos e Serviços', 
       href: '/produtos-servicos', 
-      // Cada item abre a aba correspondente da página Produtos e Serviços.
-      // Os itens do Comercial usam o "Atalho no topo da aba" dos blocos
-      // (Sementes, Tubetes Biodegradáveis, Treinamentos In Company).
+      // Cada item abre a aba correspondente da página Produtos e Serviços. Abaixo de
+      // cada aba vêm os submenus criados no painel (blocos com "nome no submenu").
       submenu: [
         { name: 'Visão Geral', href: '/produtos-servicos', mobileOnly: true },
-        { name: 'Comercial', href: '/produtos-servicos?aba=comercial', group: true, tab: 'comercial' },
-        { name: 'Sementes', href: '/produtos-servicos?aba=comercial#sementes', indent: true, tab: 'comercial' },
-        { name: 'Tubetes Biodegradáveis', href: '/produtos-servicos?aba=comercial#tubetes-biodegradaveis', indent: true, tab: 'comercial' },
-        { name: 'Treinamentos In Company', href: '/produtos-servicos?aba=comercial#treinamentos-in-company', indent: true, tab: 'comercial' },
-        { name: 'Programa Germinar', href: '/produtos-servicos?aba=germinar', tab: 'germinar' },
-        { name: 'Boletim Técnico', href: '/produtos-servicos?aba=boletim', tab: 'boletim' },
-        { name: 'Serviços de P&D', href: '/produtos-servicos?aba=pd', tab: 'pd' },
-        { name: 'Proteção de Cultivares', href: '/produtos-servicos?aba=cultivares', tab: 'cultivares' },
-        { name: 'Importação e Exportação', href: '/produtos-servicos?aba=importacao', tab: 'importacao' },
-      ].filter(i => !i.tab || tabOn(i.tab)),
+        ...PRODUTOS_TABS.filter(([id]) => tabOn(id)).flatMap(([id, name]) => {
+          const subs = [...new Map((prodFlags?.nav_menu?.[id] || []).map(l => [tabSlug(l), l])).entries()];
+          return [
+            { name, href: `/produtos-servicos?aba=${id}`, group: subs.length > 0 },
+            ...subs.map(([slug, label]) => ({ name: label, href: `/produtos-servicos?aba=${id}#${slug}`, indent: true })),
+          ];
+        }),
+      ],
     },
     {
       name: 'Eventos & Treinamentos',
@@ -265,11 +273,11 @@ export default function Navbar({ scrolled: forceScrolled, adaptive = false }) {
                         )}
 
                         {link.submenu && (
-                            <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-0 translate-y-2 border border-gray-100 overflow-hidden">
+                            <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-0 translate-y-2 border border-gray-100 overflow-x-hidden overflow-y-auto max-h-[calc(100vh-100px)]">
                                 {link.submenu.filter(s => !s.mobileOnly).map((sub, si, arr) => (
                                     sub.external ? (
                                         <a
-                                            key={sub.name}
+                                            key={sub.href}
                                             href={sub.href}
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -279,7 +287,7 @@ export default function Navbar({ scrolled: forceScrolled, adaptive = false }) {
                                         </a>
                                     ) : (
                                         <Link
-                                            key={sub.name}
+                                            key={sub.href}
                                             to={sub.href}
                                             className={sub.indent
                                               ? 'block pl-10 pr-6 py-2.5 text-[10px] font-medium uppercase tracking-widest text-gray-500 hover:bg-gray-50 hover:text-[#007a3d] transition-colors'
@@ -381,7 +389,7 @@ export default function Navbar({ scrolled: forceScrolled, adaptive = false }) {
                                 const cls = `py-2 text-sm leading-snug transition-colors hover:text-white ${cur ? 'text-sif-lime font-semibold' : sub.indent ? 'pl-4 text-white/55' : sub.group ? 'text-white font-semibold' : 'text-white/70'}`;
                                 return sub.external
                                   ? <a key={sub.name} href={sub.href} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className={cls}>{sub.name}</a>
-                                  : <Link key={sub.name} to={sub.href} onClick={closeMenu} className={cls}>{sub.name}</Link>;
+                                  : <Link key={sub.href} to={sub.href} onClick={closeMenu} className={cls}>{sub.name}</Link>;
                               })}
                             </div>
                           </div>

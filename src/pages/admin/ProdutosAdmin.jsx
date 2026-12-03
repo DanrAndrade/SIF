@@ -501,6 +501,10 @@ function SectionEditor({ prefix, config, set, onUploading }) {
         value={config[k('intro')] || ''}
         onChange={v => set(k('intro'), v)}
       />
+      <p className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+        <strong>Submenus desta aba:</strong> para criar um (ex.: Patrocínios), adicione um bloco e preencha “Nome no submenu”.
+        Ele aparece no menu do site e no topo da aba depois de salvar. Para tirar do menu, apague o nome ou exclua o bloco.
+      </p>
       <ContentSections
         template="produtos"
         bands
