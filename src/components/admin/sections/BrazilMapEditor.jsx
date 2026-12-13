@@ -25,7 +25,7 @@ export default function BrazilMapEditor({ sec, onUpdate }) {
   return (
     <div className="space-y-4">
       <p className="text-xs text-gray-500 bg-[#007a3d]/5 border border-[#007a3d]/15 rounded-xl p-3">
-        No site aparece um mapa do Brasil em relevo: os estados abaixo sobem com animação e mostram as cidades em um balão. Cada estado pode aparecer uma vez.
+        No site aparece um mapa do Brasil em relevo: os estados abaixo sobem com animação e mostram as cidades em um balão. Cada estado pode aparecer uma vez. Se você incluir o Chile (fim da lista), o bloco começa no mapa da América do Sul e o visitante clica no Brasil ou no Chile. O ponto do Chile fica em Concepción.
       </p>
       <div>
         <label className={labelCls}>Texto ao lado do mapa (opcional)</label>
@@ -42,12 +42,13 @@ export default function BrazilMapEditor({ sec, onUpdate }) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-3">
               <div>
-                <label className={labelCls}>Estado</label>
+                <label className={labelCls}>Estado ou país</label>
                 <select className={inputCls} value={it.uf || ''} onChange={e => set(i, { uf: e.target.value })}>
                   <option value="">Selecione...</option>
                   {SORTED.map(s => (
                     <option key={s.id} value={s.id} disabled={used.has(s.id) && it.uf !== s.id}>{s.name} ({s.id})</option>
                   ))}
+                  <option value="CL" disabled={used.has('CL') && it.uf !== 'CL'}>Chile (fora do Brasil)</option>
                 </select>
               </div>
               <div>

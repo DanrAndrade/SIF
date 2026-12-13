@@ -8,8 +8,8 @@ const UQ = '?q=80&w=1600&auto=format&fit=crop';
 export const EMBRAPII_HERO_DEFAULTS = {
   hero_image: `${UNSPLASH}/photo-1639051119236-475ab61f5bc3${UQ}`,
   hero_badge: 'Pesquisa, Desenvolvimento e Inovação',
-  hero_title_line1: 'Projetos SIF e',
-  hero_title_highlight: 'EMBRAPII',
+  hero_title_line1: 'EMBRAPII',
+  hero_title_highlight: '',
   hero_subtitle: 'Unidade EMBRAPII Fibras Florestais: a ciência da UFV conectada às demandas reais do setor produtivo.',
   hero_scroll_label: 'Conheça a unidade',
 };

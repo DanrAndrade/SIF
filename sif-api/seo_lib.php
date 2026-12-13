@@ -76,7 +76,7 @@ function sif_seo_build(PDO $pdo): array {
         'treinamentos-in-company' => [sif_seo_page_cfg($pdo, 'treinamentos_in_company'), 'Treinamentos In-Company', 'Treinamentos sob medida dentro da sua empresa.', 0.7],
         'grupos-tematicos'        => [sif_seo_page_cfg($pdo, 'gt'), 'Grupos Temáticos', 'Grupos de cooperação técnica entre empresas associadas e pesquisadores.', 0.8],
         'projetos'                => [sif_seo_page_cfg($pdo, 'projetos'), 'Projetos', 'Projetos de pesquisa, desenvolvimento e inovação da SIF.', 0.8],
-        'projetos-sif-embrapii'   => [sif_seo_page_cfg($pdo, 'embrapii'), 'Projetos SIF e EMBRAPII', 'Unidade EMBRAPII Fibras Florestais: pesquisa em parceria com empresas.', 0.7],
+        'projetos-sif-embrapii'   => [sif_seo_page_cfg($pdo, 'embrapii'), 'EMBRAPII', 'Unidade EMBRAPII Fibras Florestais: pesquisa em parceria com empresas.', 0.7],
         'blog'                    => [sif_seo_page_cfg($pdo, 'blog'), 'Blog e Notícias', 'Notícias, artigos e novidades da SIF e do setor florestal.', 0.8],
         'trabalhe-conosco'        => [sif_seo_page_cfg($pdo, 'jobs'), 'Trabalhe Conosco', 'Vagas na SIF, nas empresas associadas e no programa Germinar.', 0.6],
         'contato'                 => [sif_seo_page_cfg($pdo, 'contato'), 'Fale Conosco', 'Telefone, e-mail, endereço e formulário de contato da SIF.', 0.6],

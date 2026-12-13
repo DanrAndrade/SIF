@@ -14,6 +14,7 @@ import { API_BASE_URL, getImageUrl, heroW, cardImageOf } from '../apiConfig';
 import { getEffectiveProjectStatus } from '../utils/helpers';
 import { EMBRAPII_DEFAULTS, EMBRAPII_HERO_DEFAULTS } from '../utils/embrapiiDefaults';
 import { buttonClass, BtnArrow } from '../components/ui/Button';
+import PageNav, { scrollToSection } from '../components/detail/PageNav';
 
 const namedPeople = (sec) => (sec?.items || []).filter(p => p && p.name);
 
@@ -50,15 +51,27 @@ function buildScenes(sections) {
   return scenes;
 }
 
-// Página "Projetos SIF e EMBRAPII" — editável em Painel › Páginas.
+// Nome curto do bloco no menu "Nesta página": o título; se for longo, a etiqueta
+const navTitle = (title, tag) => {
+  const t = String(title || '').trim();
+  const e = String(tag || '').trim();
+  return t && t.length <= 24 ? t : (e || t);
+};
+const sceneNav = (s) => {
+  const sec = s.sec || s.intro || s.people;
+  return { id: `secao-${sec.id}`, title: navTitle(sec.title, sec.eyebrow), ok: !!sec.title };
+};
+
+// Página "EMBRAPII" — editável em Painel › Páginas.
 export default function ProjetosEmbrapii() {
-  usePageTitle('Projetos SIF e EMBRAPII');
+  usePageTitle('EMBRAPII');
   const { config } = usePageConfig('embrapii');
   const c = { ...EMBRAPII_DEFAULTS, ...config };
   const tx = withTexts(EMBRAPII_TEXTS, config); // Painel › Projetos SIF e EMBRAPII › Textos da página
   const frentes = Array.isArray(c.frentes) ? c.frentes.filter(f => f && f.title) : [];
   const sections = Array.isArray(c.sections) ? c.sections : [];
   const [projetos, setProjetos] = useState([]);
+  const [activeId, setActiveId] = useState('');
 
   useEffect(() => {
     if (c.projects_enabled === false) return;
@@ -96,13 +109,13 @@ export default function ProjetosEmbrapii() {
   const order = pageSectionOrder('embrapii', c);
   const blocks = {
     intro: <EmbIntro c={c} video={video} />,
-    areas: <EmbAreas c={c} frentes={frentes} />,
+    areas: frentes.length === 0 ? null : <EmbAreas c={c} frentes={frentes} />,
     sections: bodyScenes.length > 0 ? bodyScenes.map(renderScene) : null,
 
     // PROJETOS EM ANDAMENTO (vêm do cadastro de Projetos)
     projects: (
       c.projects_enabled !== false && shownProjects.length > 0 ? (
-        <section className="py-12 md:py-28">
+        <section id="embrapii-projetos" className="py-12 md:py-28 scroll-mt-28">
           <div className="container mx-auto px-6 max-w-7xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
               <div>
@@ -140,10 +153,43 @@ export default function ProjetosEmbrapii() {
     contact: (c.cta_title || c.cta_text) ? <EmbContact c={c} photo={contactPhoto} labels={tx} /> : null,
   };
 
+  // Menu "Nesta página": só o que aparece, na mesma ordem da página
+  const navByBlock = {
+    intro: [{ id: 'embrapii-intro', title: 'A unidade', ok: true }],
+    areas: [{ id: 'embrapii-areas', title: navTitle('', c.frentes_tag) || 'Áreas de atuação', ok: frentes.length > 0 }],
+    sections: bodyScenes.map(sceneNav),
+    projects: [{ id: 'embrapii-projetos', title: navTitle(c.projects_title, c.projects_tag), ok: c.projects_enabled !== false && shownProjects.length > 0 }],
+    logos: logoScenes.map(sceneNav),
+    contact: [{ id: 'fale-conosco', title: 'Fale conosco', ok: !!(c.cta_title || c.cta_text) }],
+  };
+  const navItems = order.flatMap(k => navByBlock[k] || []).filter(n => n.ok && n.title);
+  const navKey = navItems.map(n => n.id).join('|');
+
+  useEffect(() => {
+    if (!navKey || typeof IntersectionObserver === 'undefined') return undefined;
+    const ids = navKey.split('|');
+    const inView = new Set(); // na passagem de uma seção para outra as duas aparecem: vale a de baixo
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => (e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id)));
+      const current = ids.filter(id => inView.has(id)).pop();
+      if (current) setActiveId(current);
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    ids.map(id => document.getElementById(id)).filter(Boolean).forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [navKey]);
+
   return (
     <div className="sif-page min-h-screen flex flex-col font-sans overflow-x-clip selection:bg-[#007a3d] selection:text-white">
       <Navbar />
       <EditablePageHero pageKey="embrapii" defaults={EMBRAPII_HERO_DEFAULTS} scrollTargetId="embrapii-intro" />
+
+      {navItems.length > 1 && (
+        <div className="sif-subnav sticky z-30 mt-6">
+          <div className="max-w-7xl mx-auto px-6">
+            <PageNav items={navItems} activeId={activeId} onSelect={scrollToSection} />
+          </div>
+        </div>
+      )}
 
       <main className="flex-grow">
         {order.map((k) => <React.Fragment key={k}>{blocks[k]}</React.Fragment>)}

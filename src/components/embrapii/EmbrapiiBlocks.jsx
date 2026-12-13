@@ -158,7 +158,7 @@ export function EmbAreas({ c, frentes }) {
   const FLY = ['left', 'top', 'width', 'height', 'border-radius'].map(p => `${p} .9s ${EASE}`).join(', ');
 
   return (
-    <section className="px-4 md:px-6 py-6 md:py-10" data-no-reveal>
+    <section id="embrapii-areas" className="px-4 md:px-6 py-6 md:py-10 scroll-mt-28" data-no-reveal>
       <div ref={boxRef} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onTouchStart={() => setPaused(true)}
         className="relative max-w-[1400px] mx-auto rounded-panel overflow-hidden bg-sif-dark text-white shadow-[0_40px_80px_-40px_rgba(6,25,15,0.7)]">
         {/* Fundo: a foto da vez (sem transição; quem anima é a foto que voa) */}
@@ -481,7 +481,10 @@ function BalancedLogo({ src, alt }) {
 export function EmbLogos({ sec }) {
   const imgs = (sec.images || []).map(i => (typeof i === 'string' ? { url: i } : i)).filter(i => i && i.url);
   if (!imgs.length) return null;
-  const cols = imgs.length <= 2 ? 'grid-cols-2' : imgs.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4';
+  const cols = imgs.length <= 2 ? 'grid-cols-2' : imgs.length === 3 ? 'grid-cols-1 sm:grid-cols-3'
+    : imgs.length === 5 ? 'grid-cols-2 lg:grid-cols-5' : imgs.length === 6 ? 'grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4';
+  // Quantidade ímpar: a última ocupa a linha inteira no celular, sem deixar espaço vazio
+  const lastSpan = imgs.length === 5 ? 'col-span-2 lg:col-span-1' : imgs.length === 7 ? 'col-span-2' : '';
   return (
     <section id={`secao-${sec.id}`} className="relative bg-white py-16 md:py-24 scroll-mt-28 border-t border-gray-100">
       <div className="container mx-auto px-6 max-w-6xl">
@@ -491,7 +494,7 @@ export function EmbLogos({ sec }) {
             {imgs.map((it, i) => {
               const logo = <BalancedLogo src={it.url} alt={it.alt || `Logo ${i + 1}`} />;
               return (
-                <div key={i} className="bg-white flex items-center justify-center h-36 sm:h-44 md:h-56 px-5 md:px-8">
+                <div key={i} className={`bg-white flex items-center justify-center h-36 sm:h-44 md:h-56 px-5 md:px-8 ${i === imgs.length - 1 ? lastSpan : ''}`}>
                   {it.link ? <a href={it.link} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center">{logo}</a> : logo}
                 </div>
               );

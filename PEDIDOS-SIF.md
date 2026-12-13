@@ -185,3 +185,10 @@ Tudo **[publicar]**: está no código, mas ainda não subiu para o servidor.
 - [ ] **SIF (Lucas):** fotos novas para os topos, vídeo da Home em 1080p ou mais e conteúdo
       dos GTs e eventos.
 - [ ] **Conversar:** folhinha animada, como trabalho à parte.
+
+## 6. Rodada de 13/12/2026 (local, ainda não publicado)
+
+- **EMBRAPII (Helen):** menu, aba do navegador e painel com o nome EMBRAPII; atalhos "Nesta página"; grade de logos alinhada com 5, 6 ou 7 logos. O título do topo é conteúdo: trocar no painel depois de publicar.
+- **Mapa do Germinar (Camila):** com o Chile na lista, o bloco começa na América do Sul e o clique abre o Brasil ou o Chile (Concepción). Sem o Chile, continua só o mapa do Brasil.
+- **Deixado de lado pelo Dan:** azul na EMBRAPII e rodapé próprio da unidade.
+- **[aguardando SIF]** fotos, logo do Sebrae, textos das áreas e soluções, decisão sobre o item geral de Projetos (Helen x Michelle), imagem das divisões do topo.

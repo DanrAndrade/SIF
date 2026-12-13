@@ -205,7 +205,7 @@ export default function Navbar({ scrolled: forceScrolled, adaptive = false }) {
       href: '#', 
       submenu: [
         { name: 'Projetos SIF', href: '/projetos' },
-        { name: 'Embrapii', href: '/projetos-sif-embrapii' },
+        { name: 'EMBRAPII', href: '/projetos-sif-embrapii' },
       ]
     },
     { 

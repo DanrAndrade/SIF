@@ -65,7 +65,7 @@ export default function EmbrapiiAdmin() {
       const toSave = Object.fromEntries(KEYS.map(k => [k, cfg[k]]));
       await savePageConfig(PAGE_KEY, toSave);
       markClean(cfg);
-      window.showToast?.('Página Projetos SIF e EMBRAPII salva.');
+      window.showToast?.('Página EMBRAPII salva.');
       setSavedAt(Date.now());
       setTimeout(() => setSavedAt(null), 3000);
     } catch (err) { toastError(err); }
@@ -74,7 +74,7 @@ export default function EmbrapiiAdmin() {
 
   return (
     <AdminPage
-      title="Projetos SIF e EMBRAPII"
+      title="EMBRAPII"
       subtitle="Página /projetos-sif-embrapii. O cabeçalho tem botão próprio; o resto é salvo pelo botão do topo."
       save={tab !== 'textos' && tab !== 'ordem' ? { onSave: handleSave, saving, dirty, savedAt, disabled: loading || uploading || loadError } : undefined}
       tabs={TABS} activeTab={tab} onTabChange={setTab}

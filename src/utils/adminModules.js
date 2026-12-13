@@ -38,7 +38,7 @@ export const ADMIN_GROUPS = [
   { title: 'Pesquisa e inovação', items: [
     { tab: 'gt',       label: 'Grupos Temáticos',        icon: Globe, path: '/admin/gt', site: '/grupos-tematicos', desc: 'Todas as páginas dos grupos temáticos.' },
     { tab: 'projetos', label: 'Projetos P&D',            icon: FlaskConical, path: '/admin/projetos', site: '/projetos', desc: 'Projetos de pesquisa e desenvolvimento.' },
-    { tab: 'embrapii', label: 'Projetos SIF e EMBRAPII', icon: Lightbulb, path: '/admin/embrapii', site: '/projetos-sif-embrapii', desc: 'Página da parceria SIF e EMBRAPII.' },
+    { tab: 'embrapii', label: 'EMBRAPII', icon: Lightbulb, path: '/admin/embrapii', site: '/projetos-sif-embrapii', desc: 'Página da parceria SIF e EMBRAPII.' },
   ] },
   { title: 'Páginas do site', items: [
     { tab: 'home',          label: 'Página inicial',            icon: Home, path: '/admin/home', site: '/', desc: 'Textos, números e seções da página inicial.' },

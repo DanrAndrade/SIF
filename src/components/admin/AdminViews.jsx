@@ -107,7 +107,7 @@ export const LeadsView = ({ source = 'site' }) => {
     };
 
     return (
-        <AdminPage title={isEmb ? 'Mensagens da EMBRAPII' : 'Leads / Contato'} subtitle={isEmb ? 'Mensagens enviadas pelo formulário da página Projetos SIF e EMBRAPII.' : 'Mensagens enviadas pelo formulário de contato do site.'} actions={<SecondaryButton icon={RefreshCw} onClick={fetchLeads}>Atualizar</SecondaryButton>}>
+        <AdminPage title={isEmb ? 'Mensagens da EMBRAPII' : 'Leads / Contato'} subtitle={isEmb ? 'Mensagens enviadas pelo formulário da página EMBRAPII.' : 'Mensagens enviadas pelo formulário de contato do site.'} actions={<SecondaryButton icon={RefreshCw} onClick={fetchLeads}>Atualizar</SecondaryButton>}>
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden overflow-x-auto">
                 <table className="w-full text-sm text-left min-w-[600px]">
                     <thead className="bg-gray-50 text-gray-500 font-bold uppercase text-[10px] tracking-wider"><tr><th className="p-4">Status</th><th className="p-4">Nome / Empresa</th><th className="p-4">{isEmb ? 'Empresa / Cargo' : 'Assunto'}</th><th className="p-4">Data</th><th className="p-4 text-right">Ações</th></tr></thead>

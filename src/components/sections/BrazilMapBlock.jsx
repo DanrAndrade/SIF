@@ -1,12 +1,17 @@
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cleanRichHtml } from '../../apiConfig';
-import { viewBox as VIEWBOX, states as ALL_STATES } from './brazilStates';
+import { states as BR_STATES } from './brazilStates';
+import { CHILE } from './chileShape';
+
+const KNOWN = [...BR_STATES, CHILE];
+const SouthAmericaStage = lazy(() => import('./SouthAmericaStage')); // só baixa quando o Chile está na lista
 
 // Bloco "Mapa do Brasil" (tipo 'brazil_map'): mapa em SVG puro com efeito de
 // relevo (camadas de espessura + perspectiva). Os estados citados sobem em
 // sequência, ganham um ponto pulsante e um balão flutuante com as cidades.
 //
 // Dados: sec = { title, eyebrow, content (HTML opcional), items: [{ uf: 'BA', text: 'Alagoinhas' }] }
+// Com o Chile na lista (uf 'CL'), o bloco começa na América do Sul e o clique abre o Brasil ou o Chile.
 
 const LIFT = 14; // altura (unidades do SVG) que os estados citados sobem
 const BASE_W = 700; // largura de referência para os deslocamentos dos balões
@@ -19,6 +24,7 @@ const OFFSETS = {
   SP: { dx: 95, dy: 92 },
   MS: { dx: -160, dy: 14 },
   RS: { dx: -90, dy: 46 },
+  CL: { dx: 120, dy: -30 },
 };
 // Ajuste fino do ponto (fração da largura/altura do estado a partir do centro do bbox)
 const CENTER_ADJ = { MA: [-0.05, 0], BA: [-0.1, 0.05], MG: [0.02, 0.02], SP: [-0.02, 0], RS: [0, 0.05], MS: [0, 0.05] };
@@ -39,7 +45,8 @@ const STYLE = `
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export default function BrazilMapBlock({ sec, dark = false }) {
+// Mapa de um país: Brasil (estados) ou Chile. nav = botões para trocar de mapa
+function CountryMap({ sec, dark = false, country = 'BR', nav = null }) {
   const uid = useId().replace(/:/g, '');
   const wrapRef = useRef(null);
   const pathRefs = useRef({});
@@ -54,15 +61,17 @@ export default function BrazilMapBlock({ sec, dark = false }) {
     const seen = new Set();
     return (sec?.items || [])
       .map(i => ({ uf: String(i?.uf || '').toUpperCase(), text: String(i?.text || '').trim() }))
-      .filter(i => ALL_STATES.some(s => s.id === i.uf) && !seen.has(i.uf) && seen.add(i.uf));
-  }, [sec?.items]);
+      .filter(i => (country === 'CL') === (i.uf === 'CL') && KNOWN.some(s => s.id === i.uf) && !seen.has(i.uf) && seen.add(i.uf));
+  }, [sec?.items, country]);
   const cited = useMemo(() => new Set(items.map(i => i.uf)), [items]);
-  const nameOf = (uf) => ALL_STATES.find(s => s.id === uf)?.name || uf;
+  const ALL_STATES = useMemo(() => (country === 'CL' ? [CHILE] : BR_STATES), [country]);
+  const nameOf = (uf) => KNOWN.find(s => s.id === uf)?.name || uf;
 
   // centro do bbox de cada estado citado
   useLayoutEffect(() => {
     const next = {};
     items.forEach(({ uf }) => {
+      if (uf === 'CL') { next.CL = CHILE.point; return; }
       const el = pathRefs.current[uf];
       if (!el?.getBBox) return;
       const b = el.getBBox();
@@ -109,7 +118,7 @@ export default function BrazilMapBlock({ sec, dark = false }) {
   const head = dark ? 'text-white' : 'text-[#1f2937]';
   const proseText = dark ? 'prose-invert text-white/80' : 'text-gray-600';
   const anyHover = hover != null;
-  const allD = useMemo(() => ALL_STATES.map(s => s.d), []);
+  const allD = useMemo(() => ALL_STATES.map(s => s.d), [ALL_STATES]);
   const hasText = sec?.content && String(sec.content).replace(/<[^>]*>/g, '').trim();
 
   return (
@@ -123,6 +132,7 @@ export default function BrazilMapBlock({ sec, dark = false }) {
         {hasText && (
           <div className={`prose ${proseText} mt-4 max-w-none`} dangerouslySetInnerHTML={{ __html: cleanRichHtml(sec.content) }} />
         )}
+        {nav}
         {items.length > 0 && (
           <ul className="mt-6 space-y-2">
             {items.map(({ uf, text }) => (
@@ -144,7 +154,7 @@ export default function BrazilMapBlock({ sec, dark = false }) {
       {/* Mapa */}
       <div className="bmap-map min-w-0">
         <div ref={wrapRef} className="relative w-full select-none" role="img"
-          aria-label={`Mapa do Brasil com ${items.map(i => `${nameOf(i.uf)}: ${i.text}`).join('; ')}`}>
+          aria-label={`Mapa do ${country === 'CL' ? 'Chile' : 'Brasil'} com ${items.map(i => `${nameOf(i.uf)}: ${i.text}`).join('; ')}`}>
           <div style={{ transform: 'perspective(1200px) rotateX(18deg)', transformOrigin: '50% 62%' }}>
             <svg viewBox="-10 -30 633 700" className="w-full h-auto block overflow-visible" aria-hidden="true">
               <defs>
@@ -183,7 +193,7 @@ export default function BrazilMapBlock({ sec, dark = false }) {
                         style={{ transform: `translateY(${up ? -((LIFT + extra) * j) / 4 : 0}px)`, transitionDelay: delay }} />
                     ))}
                     <path ref={el => { pathRefs.current[s.id] = el; }} d={s.d} className="bmap-st"
-                      fill={on ? '#0a9a4d' : '#007a3d'} stroke="#b5e05c" strokeWidth=".9" strokeLinejoin="round"
+                      fill={on ? '#0a9a4d' : '#007a3d'} stroke="#b5e05c" strokeWidth={country === 'CL' ? 0.5 : 0.9} strokeLinejoin="round"
                       style={{ transform: `translateY(${up ? -(LIFT + extra) : 0}px)`, transitionDelay: delay }} />
                   </g>
                 );
@@ -240,6 +250,80 @@ export default function BrazilMapBlock({ sec, dark = false }) {
               </div>
             );
           })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const VIEWS = [['sul', 'América do Sul'], ['BR', 'Brasil'], ['CL', 'Chile']];
+
+export default function BrazilMapBlock({ sec, dark = false }) {
+  const ufs = [...new Set((sec?.items || []).map(i => String(i?.uf || '').toUpperCase()).filter(uf => KNOWN.some(s => s.id === uf)))];
+  const states = ufs.filter(uf => uf !== 'CL').length;
+  const both = ufs.includes('CL') && states > 0;
+  const [view, setView] = useState('sul');
+  const rootRef = useRef(null);
+
+  if (!both) return <CountryMap sec={sec} dark={dark} country={ufs.includes('CL') ? 'CL' : 'BR'} />;
+
+  // Troca de mapa: se o começo do bloco ficou acima da tela, volta para ele
+  const open = (v) => {
+    setView(v);
+    requestAnimationFrame(() => {
+      const el = rootRef.current;
+      if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+  };
+  const nav = (
+    <div role="group" aria-label="Escolher o mapa" className={`mt-6 inline-flex flex-wrap gap-1 rounded-full border p-1 ${dark ? 'border-white/15 bg-white/5' : 'border-gray-200 bg-white'}`}>
+      {VIEWS.map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={view === id} onClick={() => open(id)}
+          className={`rounded-full px-4 py-2.5 text-xs font-semibold transition-colors ${view === id ? 'bg-sif-green text-white' : dark ? 'text-white/80 hover:text-white' : 'text-gray-600 hover:text-sif-green'}`}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view !== 'sul') {
+    return <div ref={rootRef} className="scroll-mt-32"><CountryMap key={view} sec={sec} dark={dark} country={view} nav={nav} /></div>;
+  }
+
+  const chile = (sec.items || []).find(i => String(i?.uf || '').toUpperCase() === 'CL');
+  const hasText = sec.content && String(sec.content).replace(/<[^>]*>/g, '').trim();
+  const countries = [
+    { id: 'BR', name: 'Brasil', sub: `${states} ${states === 1 ? 'estado' : 'estados'}` },
+    { id: 'CL', name: 'Chile', sub: String(chile?.text || '').trim() },
+  ];
+  return (
+    <div ref={rootRef} className="bmap-grid scroll-mt-32">
+      <style>{STYLE}</style>
+      <div className="bmap-text min-w-0">
+        {sec.eyebrow && <span className="sif-eyebrow">{sec.eyebrow}</span>}
+        {sec.title && <h2 className={`sif-title sif-h2 ${dark ? 'text-white' : 'text-[#1f2937]'}`}>{sec.title}</h2>}
+        {hasText && <div className={`prose ${dark ? 'prose-invert text-white/80' : 'text-gray-600'} mt-4 max-w-none`} dangerouslySetInnerHTML={{ __html: cleanRichHtml(sec.content) }} />}
+        {nav}
+        <ul className="mt-6 space-y-2">
+          {countries.map(c => (
+            <li key={c.id}>
+              <button type="button" onClick={() => open(c.id)}
+                className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors hover:border-sif-green ${dark ? 'border-white/10 bg-white/5 text-white' : 'border-gray-200 bg-white text-[#1f2937]'}`}>
+                <span className="inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-md bg-sif-green text-[11px] font-bold text-white">{c.id}</span>
+                <span className="min-w-0 text-sm leading-snug">
+                  <strong className="block font-bold">{c.name}</strong>
+                  <span className={dark ? 'text-white/70' : 'text-gray-600'}>{c.sub}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="bmap-map min-w-0">
+        <div className="mx-auto aspect-[608/1056] w-full max-w-[250px] sm:max-w-[360px]">
+          <Suspense fallback={null}>
+            <SouthAmericaStage reduced={reduced()} onPick={open} countries={countries} />
+          </Suspense>
         </div>
       </div>
     </div>
