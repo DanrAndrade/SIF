@@ -40,15 +40,23 @@ const STYLE = `
 @keyframes bmap-pulse{0%{transform:scale(.6);opacity:.85}100%{transform:scale(3.2);opacity:0}}
 .bmap-tip{transform:translate(-50%,-50%) translateY(10px) scale(.92);transition:opacity .45s,transform .5s cubic-bezier(.2,.9,.25,1.2),filter .25s}
 .bmap-tip.on{transform:translate(-50%,-50%)}
-@media (prefers-reduced-motion:reduce){.bmap-st,.bmap-dot,.bmap-tip{transition:none!important}.bmap-ring{animation:none!important;opacity:.35}}
+/* chegada vindo da América do Sul: o país inteiro verde se divide nos estados */
+.bmap-in .bmap-tilt{animation:bmap-tilt .6s cubic-bezier(.3,0,.2,1) both}
+.bmap-in .bmap-plain{animation:bmap-plain .9s .1s ease-out both}
+.bmap-in .bmap-list{animation:bmap-list .5s ease-out both}
+@keyframes bmap-tilt{from{transform:perspective(1200px) rotateX(0)}}
+@keyframes bmap-plain{from{fill:#007a3d;stroke:#007a3d}}
+@keyframes bmap-list{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.bmap-in *{animation:none!important}.bmap-st,.bmap-dot,.bmap-tip{transition:none!important}.bmap-ring{animation:none!important;opacity:.35}}
 `;
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // Mapa de um país: Brasil (estados) ou Chile. nav = botões para trocar de mapa
-function CountryMap({ sec, dark = false, country = 'BR', nav = null }) {
+function CountryMap({ sec, dark = false, country = 'BR', nav = null, arriving = false }) {
   const uid = useId().replace(/:/g, '');
   const wrapRef = useRef(null);
+  const measureRef = useRef(null);
   const pathRefs = useRef({});
   const dotRefs = useRef({});
   const [centers, setCenters] = useState({}); // UF -> {x, y} em unidades do SVG
@@ -96,6 +104,7 @@ function CountryMap({ sec, dark = false, country = 'BR', nav = null }) {
       setPos(next);
       setW(wr.width);
     };
+    measureRef.current = measure;
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
@@ -122,7 +131,7 @@ function CountryMap({ sec, dark = false, country = 'BR', nav = null }) {
   const hasText = sec?.content && String(sec.content).replace(/<[^>]*>/g, '').trim();
 
   return (
-    <div className="bmap-grid">
+    <div className={`bmap-grid ${arriving ? 'bmap-in' : ''}`}>
       <style>{STYLE}</style>
 
       {/* Texto + lista (no celular fica embaixo do mapa) */}
@@ -134,7 +143,7 @@ function CountryMap({ sec, dark = false, country = 'BR', nav = null }) {
         )}
         {nav}
         {items.length > 0 && (
-          <ul className="mt-6 space-y-2">
+          <ul className="bmap-list mt-6 space-y-2">
             {items.map(({ uf, text }) => (
               <li key={uf}
                 onMouseEnter={() => setHover(uf)} onMouseLeave={() => setHover(null)}
@@ -155,7 +164,7 @@ function CountryMap({ sec, dark = false, country = 'BR', nav = null }) {
       <div className="bmap-map min-w-0">
         <div ref={wrapRef} className="relative w-full select-none" role="img"
           aria-label={`Mapa do ${country === 'CL' ? 'Chile' : 'Brasil'} com ${items.map(i => `${nameOf(i.uf)}: ${i.text}`).join('; ')}`}>
-          <div style={{ transform: 'perspective(1200px) rotateX(18deg)', transformOrigin: '50% 62%' }}>
+          <div className="bmap-tilt" onAnimationEnd={() => measureRef.current?.()} style={{ transform: 'perspective(1200px) rotateX(18deg)', transformOrigin: '50% 62%' }}>
             <svg viewBox="-10 -30 633 700" className="w-full h-auto block overflow-visible" aria-hidden="true">
               <defs>
                 <g id={`all-${uid}`}>{allD.map((d, i) => <path key={i} d={d} />)}</g>
@@ -173,7 +182,7 @@ function CountryMap({ sec, dark = false, country = 'BR', nav = null }) {
               {/* estados não citados */}
               <g style={{ opacity: anyHover ? 0.7 : 1, transition: 'opacity .3s' }}>
                 {ALL_STATES.filter(s => !cited.has(s.id)).map(s => (
-                  <path key={s.id} d={s.d} fill="#dfe9e2" stroke="#fff" strokeWidth=".9" strokeLinejoin="round" />
+                  <path key={s.id} d={s.d} className="bmap-plain" fill="#dfe9e2" stroke="#fff" strokeWidth=".9" strokeLinejoin="round" />
                 ))}
               </g>
 
@@ -263,13 +272,23 @@ export default function BrazilMapBlock({ sec, dark = false }) {
   const states = ufs.filter(uf => uf !== 'CL').length;
   const both = ufs.includes('CL') && states > 0;
   const [view, setView] = useState('sul');
+  const [target, setTarget] = useState(null); // país que está crescendo no mapa da América do Sul
+  const [last, setLast] = useState(null); // último país aberto (para a volta)
   const rootRef = useRef(null);
 
   if (!both) return <CountryMap sec={sec} dark={dark} country={ufs.includes('CL') ? 'CL' : 'BR'} />;
 
+  const show = (v) => {
+    setLast(view === 'sul' ? null : view);
+    setTarget(null);
+    setView(v);
+  };
+  const current = target || view;
   // Troca de mapa: se o começo do bloco ficou acima da tela, volta para ele
   const open = (v) => {
-    setView(v);
+    if (v === view && !target) return;
+    if (view === 'sul' && v !== 'sul' && !reduced()) setTarget(v);
+    else show(v);
     requestAnimationFrame(() => {
       const el = rootRef.current;
       if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
@@ -278,8 +297,8 @@ export default function BrazilMapBlock({ sec, dark = false }) {
   const nav = (
     <div role="group" aria-label="Escolher o mapa" className={`mt-6 inline-flex flex-wrap gap-1 rounded-full border p-1 ${dark ? 'border-white/15 bg-white/5' : 'border-gray-200 bg-white'}`}>
       {VIEWS.map(([id, label]) => (
-        <button key={id} type="button" aria-pressed={view === id} onClick={() => open(id)}
-          className={`rounded-full px-4 py-2.5 text-xs font-semibold transition-colors ${view === id ? 'bg-sif-green text-white' : dark ? 'text-white/80 hover:text-white' : 'text-gray-600 hover:text-sif-green'}`}>
+        <button key={id} type="button" aria-pressed={current === id} onClick={() => open(id)}
+          className={`rounded-full px-4 py-2.5 text-xs font-semibold transition-colors ${current === id ? 'bg-sif-green text-white' : dark ? 'text-white/80 hover:text-white' : 'text-gray-600 hover:text-sif-green'}`}>
           {label}
         </button>
       ))}
@@ -287,7 +306,7 @@ export default function BrazilMapBlock({ sec, dark = false }) {
   );
 
   if (view !== 'sul') {
-    return <div ref={rootRef} className="scroll-mt-32"><CountryMap key={view} sec={sec} dark={dark} country={view} nav={nav} /></div>;
+    return <div ref={rootRef} className="scroll-mt-32"><CountryMap key={view} sec={sec} dark={dark} country={view} nav={nav} arriving /></div>;
   }
 
   const chile = (sec.items || []).find(i => String(i?.uf || '').toUpperCase() === 'CL');
@@ -304,7 +323,7 @@ export default function BrazilMapBlock({ sec, dark = false }) {
         {sec.title && <h2 className={`sif-title sif-h2 ${dark ? 'text-white' : 'text-[#1f2937]'}`}>{sec.title}</h2>}
         {hasText && <div className={`prose ${dark ? 'prose-invert text-white/80' : 'text-gray-600'} mt-4 max-w-none`} dangerouslySetInnerHTML={{ __html: cleanRichHtml(sec.content) }} />}
         {nav}
-        <ul className="mt-6 space-y-2">
+        <ul className={`mt-6 space-y-2 transition-opacity duration-500 ${target ? 'opacity-0' : ''}`}>
           {countries.map(c => (
             <li key={c.id}>
               <button type="button" onClick={() => open(c.id)}
@@ -320,10 +339,13 @@ export default function BrazilMapBlock({ sec, dark = false }) {
         </ul>
       </div>
       <div className="bmap-map min-w-0">
-        <div className="mx-auto aspect-[608/1056] w-full max-w-[250px] sm:max-w-[360px]">
-          <Suspense fallback={null}>
-            <SouthAmericaStage reduced={reduced()} onPick={open} countries={countries} />
-          </Suspense>
+        {/* a partir de 640px a caixa tem a proporção do mapa do país: a página não muda de altura na troca */}
+        <div className="flex items-center justify-center sm:aspect-[633/700]">
+          <div className="aspect-[608/1056] w-full max-w-[250px] sm:h-[94%] sm:w-auto sm:max-w-none">
+            <Suspense fallback={null}>
+              <SouthAmericaStage onPick={open} countries={countries} target={target} onArrive={() => show(target)} from={reduced() ? null : last} />
+            </Suspense>
+          </div>
         </div>
       </div>
     </div>

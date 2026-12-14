@@ -6,7 +6,7 @@ import Footer from '../components/Footer';
 import EditablePageHero from '../components/EditablePageHero';
 import ContentSectionsRenderer from '../components/ContentSectionsRenderer';
 import { visibleSections, isSectionEmpty } from '../components/sections/sectionTypes';
-import { EmbIntro, EmbAreas, EmbSteps, EmbTextDoc, EmbTeam, EmbCommittee, EmbLogos, EmbContact, matchBios } from '../components/embrapii/EmbrapiiBlocks';
+import { EmbIntro, EmbAreas, EmbSteps, EmbTextDoc, EmbTeam, EmbNumbers, EmbHighlights, EmbSolutions, EmbProcess, EmbPartners, EmbSede, hasSede, EmbCommittee, EmbLogos, EmbContact, matchBios } from '../components/embrapii/EmbrapiiBlocks';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { usePageConfig } from '../hooks/usePageConfig';
 import { pageSectionOrder } from '../utils/sectionOrder';
@@ -24,6 +24,7 @@ const namedPeople = (sec) => (sec?.items || []).filter(p => p && p.name);
 //   texto + arquivos (sem título)     → texto com o documento em destaque
 //   pessoas (com título)              → grade da equipe
 //   texto + pessoas (sem título) [+ abas com os nomes] → comitê com minibios
+//   números                           → faixa própria abaixo da apresentação
 //   logos                             → grade de logos sobre fundo branco (fim da página)
 // Qualquer outro bloco usa o desenho padrão (ContentSectionsRenderer).
 function buildScenes(sections) {
@@ -45,6 +46,7 @@ function buildScenes(sections) {
     }
     if (s.type === 'cards') { scenes.push({ kind: 'steps', sec: s }); continue; }
     if (s.type === 'people') { scenes.push({ kind: 'team', sec: s }); continue; }
+    if (s.type === 'stats') { scenes.push({ kind: 'stats', sec: s }); continue; }
     if (s.type === 'logos') { scenes.push({ kind: 'logos', sec: s }); continue; }
     scenes.push({ kind: 'default', sec: s });
   }
@@ -90,7 +92,13 @@ export default function ProjetosEmbrapii() {
   const scenes = buildScenes(sections.filter(s => !video || s.id !== video.id));
   // Logos no fim; o "Fale conosco" (formulário) vem logo abaixo deles
   const logoScenes = scenes.filter(s => s.kind === 'logos');
-  const bodyScenes = scenes.filter(s => s.kind !== 'logos');
+  const statScenes = scenes.filter(s => s.kind === 'stats');
+  const bodyScenes = scenes.filter(s => s.kind !== 'logos' && s.kind !== 'stats');
+  const comTitulo = (l) => (Array.isArray(l) ? l : []).filter(i => i && String(i.title || '').trim());
+  const solucoes = comTitulo(c.solucoes);
+  const passos = comTitulo(c.passos);
+  const parceiros = (Array.isArray(c.parceiros) ? c.parceiros : []).filter(i => (typeof i === 'string' ? i : i?.url));
+  const destaques = (Array.isArray(c.destaques) ? c.destaques : []).filter(p => p && p.title);
 
   const renderScene = (s, i) => {
     switch (s.kind) {
@@ -98,6 +106,7 @@ export default function ProjetosEmbrapii() {
       case 'textdoc': return <EmbTextDoc key={s.sec.id} sec={s.sec} docs={s.docs} />;
       case 'team': return <EmbTeam key={s.sec.id} sec={s.sec} />;
       case 'committee': return <EmbCommittee key={(s.intro || s.people).id} intro={s.intro} people={s.people} bios={s.bios} photo={bandPhoto} labels={tx} />;
+      case 'stats': return <EmbNumbers key={s.sec.id} sec={s.sec} />;
       case 'logos': return <EmbLogos key={s.sec.id} sec={s.sec} />;
       default: return <ContentSectionsRenderer key={s.sec.id || i} sections={[s.sec]} layout="page" bgPhoto={bandPhoto} />;
     }
@@ -109,8 +118,15 @@ export default function ProjetosEmbrapii() {
   const order = pageSectionOrder('embrapii', c);
   const blocks = {
     intro: <EmbIntro c={c} video={video} />,
+    stats: statScenes.length > 0 ? statScenes.map(renderScene) : null,
     areas: frentes.length === 0 ? null : <EmbAreas c={c} frentes={frentes} />,
     sections: bodyScenes.length > 0 ? bodyScenes.map(renderScene) : null,
+
+    solucoes: solucoes.length > 0 ? <EmbSolutions c={c} items={solucoes} /> : null,
+    passos: passos.length > 0 ? <EmbProcess c={c} items={passos} /> : null,
+    parceiros: parceiros.length > 0 ? <EmbPartners c={c} images={parceiros} /> : null,
+    destaques: destaques.length > 0 ? <EmbHighlights c={c} items={destaques} /> : null,
+    sede: hasSede(c) ? <EmbSede c={c} /> : null,
 
     // PROJETOS EM ANDAMENTO (vêm do cadastro de Projetos)
     projects: (
@@ -137,7 +153,7 @@ export default function ProjetosEmbrapii() {
                   )}
                   <div className="p-7 flex-grow flex flex-col">
                     {p.tag && <span className="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-3">{p.tag}</span>}
-                    <h3 className="text-lg font-semibold text-[#1f2937] group-hover:text-[#007a3d] transition-colors leading-snug">{p.title}</h3>
+                    <h3 className="text-lg font-semibold text-[#1f2937] group-hover:text-sif-green transition-colors leading-snug">{p.title}</h3>
                   </div>
                 </Link>
               ))}
@@ -157,6 +173,12 @@ export default function ProjetosEmbrapii() {
   const navByBlock = {
     intro: [{ id: 'embrapii-intro', title: 'A unidade', ok: true }],
     areas: [{ id: 'embrapii-areas', title: navTitle('', c.frentes_tag) || 'Áreas de atuação', ok: frentes.length > 0 }],
+    stats: statScenes.map(sceneNav),
+    solucoes: [{ id: 'embrapii-solucoes', title: navTitle(c.solucoes_title, c.solucoes_tag), ok: solucoes.length > 0 }],
+    passos: [{ id: 'embrapii-como-funciona', title: navTitle(c.passos_title, c.passos_tag), ok: passos.length > 0 }],
+    parceiros: [{ id: 'embrapii-parceiros', title: navTitle(c.parceiros_title, c.parceiros_tag), ok: parceiros.length > 0 }],
+    destaques: [{ id: 'embrapii-destaques', title: navTitle(c.destaques_title, c.destaques_tag), ok: destaques.length > 0 }],
+    sede: [{ id: 'embrapii-sede', title: navTitle(c.sede_title, c.sede_tag), ok: hasSede(c) }],
     sections: bodyScenes.map(sceneNav),
     projects: [{ id: 'embrapii-projetos', title: navTitle(c.projects_title, c.projects_tag), ok: c.projects_enabled !== false && shownProjects.length > 0 }],
     logos: logoScenes.map(sceneNav),
@@ -179,8 +201,10 @@ export default function ProjetosEmbrapii() {
   }, [navKey]);
 
   return (
-    <div className="sif-page min-h-screen flex flex-col font-sans overflow-x-clip selection:bg-[#007a3d] selection:text-white">
+    <div className="sif-page min-h-screen flex flex-col font-sans overflow-x-clip selection:bg-[#0a629e] selection:text-white">
       <Navbar />
+      {/* Azul fixo só nesta página; menu e rodapé continuam os do site */}
+      <div className="theme-azul flex-grow flex flex-col">
       <EditablePageHero pageKey="embrapii" defaults={EMBRAPII_HERO_DEFAULTS} scrollTargetId="embrapii-intro" />
 
       {navItems.length > 1 && (
@@ -194,6 +218,7 @@ export default function ProjetosEmbrapii() {
       <main className="flex-grow">
         {order.map((k) => <React.Fragment key={k}>{blocks[k]}</React.Fragment>)}
       </main>
+      </div>
 
       <Footer />
     </div>

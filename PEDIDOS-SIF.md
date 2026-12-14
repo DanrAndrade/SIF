@@ -190,5 +190,7 @@ Tudo **[publicar]**: está no código, mas ainda não subiu para o servidor.
 
 - **EMBRAPII (Helen):** menu, aba do navegador e painel com o nome EMBRAPII; atalhos "Nesta página"; grade de logos alinhada com 5, 6 ou 7 logos. O título do topo é conteúdo: trocar no painel depois de publicar.
 - **Mapa do Germinar (Camila):** com o Chile na lista, o bloco começa na América do Sul e o clique abre o Brasil ou o Chile (Concepción). Sem o Chile, continua só o mapa do Brasil.
-- **Deixado de lado pelo Dan:** azul na EMBRAPII e rodapé próprio da unidade.
-- **[aguardando SIF]** fotos, logo do Sebrae, textos das áreas e soluções, decisão sobre o item geral de Projetos (Helen x Michelle), imagem das divisões do topo.
+- **14/12, EMBRAPII:** azul fixo só nesta página (fundo, menu e rodapé seguem os do site); seções novas Números, Nossas soluções, Projetos em destaque, Como funciona, Nossos parceiros e Sede da unidade; subtópicos nas áreas; LinkedIn na equipe. Tudo editável no painel. No banco local estão com conteúdo de exemplo: trocar ou apagar antes de publicar.
+- **14/12, site:** pílula do menu "Nesta página" desliza entre as seções; transição animada da América do Sul para o país e os estados no mapa do Germinar.
+- **Deixado de lado pelo Dan:** rodapé próprio da unidade e abas internas na EMBRAPII.
+- **[aguardando SIF]** fotos, textos das áreas e soluções, decisão sobre o item geral de Projetos (Helen x Michelle), imagem das divisões do topo.

@@ -40,7 +40,7 @@ export default function EditablePageHero({ pageKey, defaults, scrollTargetId }) 
 
   // Enquanto o conteúdo real não chega: fundo neutro do mesmo tamanho (sem
   // "flash" de texto ou imagem de exemplo).
-  if (!ready) return <div className="min-h-[64vh] bg-[#0b2116] rounded-bl-[40px] md:rounded-bl-[80px]" />;
+  if (!ready) return <div className="min-h-[64vh] bg-[var(--sif-hero-bg,#0b2116)] rounded-bl-[40px] md:rounded-bl-[80px]" />;
 
   // A imagem vem SOMENTE do banco (nunca a de exemplo dos defaults)
   const c = { ...defaults, ...(cfg || {}), hero_image: cfg?.hero_image || '' };

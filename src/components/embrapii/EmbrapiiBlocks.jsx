@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Play, X, Plus, Download, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Play, X, Plus, Download, ArrowLeft, ArrowRight, MapPin, Phone, Mail, Instagram, Linkedin, Facebook, Youtube } from 'lucide-react';
+import CountUp from '../ui/CountUp';
 import { getImageUrl, cleanRichHtml, htmlToText, heroW } from '../../apiConfig';
 import { videoEmbedUrl } from '../ui/VideoModal';
 import { buttonClass, BtnArrow } from '../ui/Button';
@@ -94,6 +95,9 @@ export function EmbIntro({ c, video }) {
 }
 
 /* ─── ÁREAS DE ATUAÇÃO (foto de fundo + título grande + cards ao lado) ── */
+// Subtópicos da área: um por linha no painel
+const topicsOf = (f) => String(f?.topics || '').split('\n').map(t => t.trim()).filter(Boolean);
+
 // A área ativa vira o fundo e o título; os cards mostram as próximas.
 // Ao escolher um card, a foto dele cresce até virar o fundo.
 export function EmbAreas({ c, frentes }) {
@@ -174,8 +178,8 @@ export function EmbAreas({ c, frentes }) {
             <img src={flight.src} alt="" className="w-full h-full object-cover" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06190f]/90 via-[#06190f]/60 to-[#06190f]/15" aria-hidden="true" />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#06190f]/80 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-sif-night/90 via-sif-night/60 to-sif-night/15" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-sif-night/80 to-transparent" aria-hidden="true" />
 
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 px-6 py-12 sm:px-10 md:px-14 md:py-16 lg:min-h-[clamp(520px,74vh,660px)] items-center">
           {/* Texto: todas as áreas ocupam o mesmo lugar (altura = a maior), só a da vez aparece */}
@@ -190,6 +194,11 @@ export function EmbAreas({ c, frentes }) {
                     className={`[grid-area:1/1] transition-[opacity,transform] duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${on ? 'opacity-100 translate-y-0 delay-200' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
                     <p className="sif-title text-4xl sm:text-5xl lg:text-[56px] leading-[1.02] tracking-tight" role={on ? 'heading' : undefined} aria-level={on ? 2 : undefined}>{f.title}</p>
                     {text && <p className="mt-6 max-w-md text-base md:text-[17px] leading-relaxed text-white/75">{text}</p>}
+                    {topicsOf(f).length > 0 && (
+                      <ul className="mt-6 max-w-md border-t border-white/20">
+                        {topicsOf(f).map((t, k) => <li key={k} className="border-b border-white/20 py-2.5 text-[15px] font-medium leading-snug text-white">{t}</li>)}
+                      </ul>
+                    )}
                   </div>
                 );
               })}
@@ -205,7 +214,7 @@ export function EmbAreas({ c, frentes }) {
                     style={{ animationDelay: `${k * 110}ms` }}
                     className="sif-card-in group relative shrink-0 w-[170px] sm:w-[200px] lg:w-[clamp(180px,15vw,230px)] aspect-[2/3] rounded-card overflow-hidden text-left shadow-[0_20px_40px_-20px_rgba(0,0,0,.6)] ring-1 ring-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-sif-lime">
                     {frentes[i].image && <img src={img(frentes[i].image, 480)} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />}
-                    <span className="absolute inset-0 bg-gradient-to-t from-[#06190f]/90 via-[#06190f]/20 to-transparent transition-opacity duration-500 group-hover:opacity-80" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-sif-night/90 via-sif-night/20 to-transparent transition-opacity duration-500 group-hover:opacity-80" />
                     <span className="absolute inset-x-0 bottom-0 p-4 md:p-5">
                       <span className="block text-[11px] font-bold tracking-[0.2em] text-sif-lime">{pad(i + 1)}</span>
                       <span className="mt-1.5 block text-[15px] md:text-base font-semibold leading-snug">{frentes[i].title}</span>
@@ -222,6 +231,196 @@ export function EmbAreas({ c, frentes }) {
                   <span className="absolute inset-y-0 left-0 bg-sif-lime transition-[width] duration-700 ease-out" style={{ width: `${((active + 1) / n) * 100}%` }} />
                 </span>
                 <span className="shrink-0 sif-title text-3xl md:text-4xl tabular-nums">{pad(active + 1)}<span className="text-base text-white/40"> / {pad(n)}</span></span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── NÚMEROS (faixa logo abaixo da apresentação) ──────────────────── */
+export function EmbNumbers({ sec }) {
+  const items = (sec.items || []).filter(i => i && String(i.value || '').trim());
+  if (!items.length) return null;
+  const cols = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-1 sm:grid-cols-3' }[items.length] || 'grid-cols-2 lg:grid-cols-4';
+  return (
+    <section id={`secao-${sec.id}`} className="relative pb-12 md:pb-20 scroll-mt-28">
+      <div className="container mx-auto px-6 max-w-7xl">
+        <Header eyebrow={sec.eyebrow} title={sec.title} className="mb-8 md:mb-10" />
+        <dl className={`grid ${cols} gap-px overflow-hidden rounded-card bg-sif-ink/10 shadow-card`}>
+          {items.map((it, i) => (
+            <div key={i} className="flex flex-col-reverse justify-end bg-white px-5 py-7 md:px-9 md:py-10">
+              <dt className="mt-2 text-sm md:text-base leading-snug text-gray-600">{it.label}</dt>
+              <dd className="sif-title whitespace-nowrap text-[22px] sm:text-4xl xl:text-[42px] leading-none tracking-tight tabular-nums text-sif-green"><CountUp value={it.value} /></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/* ─── NOSSAS SOLUÇÕES (tipos de projeto, em cards de texto) ────────── */
+export function EmbSolutions({ c, items }) {
+  if (!items.length) return null;
+  return (
+    <section id="embrapii-solucoes" className="relative py-12 md:py-28 scroll-mt-28">
+      <div className="container mx-auto px-6 max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div className="lg:col-span-4 lg:sticky lg:top-28">
+          <Header eyebrow={c.solucoes_tag} title={c.solucoes_title} className="mb-0" />
+          {c.solucoes_text && <p className="mt-6 text-base leading-relaxed text-gray-600">{c.solucoes_text}</p>}
+        </div>
+        <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
+          {items.map((it, i) => (
+            <div key={i} className="rounded-card bg-white p-6 md:p-8 shadow-card">
+              <h3 className="text-lg md:text-xl font-semibold leading-snug text-sif-ink">{it.title}</h3>
+              {it.text && <p className="mt-3 text-[15px] leading-relaxed text-gray-600 whitespace-pre-line">{it.text}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── COMO FUNCIONA (etapas para fazer um projeto) ─────────────────── */
+export function EmbProcess({ c, items }) {
+  if (!items.length) return null;
+  const cols = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-3' }[items.length] || 'lg:grid-cols-4';
+  return (
+    <section id="embrapii-como-funciona" className="px-4 md:px-6 py-6 md:py-10 scroll-mt-28">
+      <div className="sif-glow-dark max-w-[1400px] mx-auto rounded-panel overflow-hidden px-6 py-12 sm:px-10 md:px-14 md:py-20 text-white">
+        <Header eyebrow={c.passos_tag} title={c.passos_title} dark className="mb-10 md:mb-14" />
+        <ol className={`grid grid-cols-1 sm:grid-cols-2 ${cols} gap-x-8 gap-y-10`}>
+          {items.map((it, i) => (
+            <li key={i} className="border-t border-white/25 pt-6">
+              <span className="sif-title block text-4xl md:text-5xl leading-none tabular-nums text-sif-lime">{i + 1}</span>
+              <h3 className="mt-6 text-lg md:text-xl font-semibold leading-snug">{it.title}</h3>
+              {it.text && <p className="mt-3 text-[15px] leading-relaxed text-white/75 whitespace-pre-line">{it.text}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ─── NOSSOS PARCEIROS (logos das empresas passando) ───────────────── */
+export function EmbPartners({ c, images }) {
+  if (!images.length) return null;
+  return (
+    <section id="embrapii-parceiros" className="relative py-12 md:py-24 scroll-mt-28">
+      <div className="container mx-auto px-6 max-w-7xl">
+        <Header eyebrow={c.parceiros_tag} title={c.parceiros_title} center className="mb-10 md:mb-12" />
+        <div className="rounded-card bg-white px-6 py-8 md:px-10 md:py-10 shadow-card"><LogoCarousel images={images} altPrefix="Empresa parceira" /></div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── PROJETOS EM DESTAQUE (card com foto; o clique abre o resumo) ─── */
+function ProjectDialog({ p, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return createPortal(
+    <div data-lenis-prevent role="dialog" aria-modal="true" aria-label={p.title} onClick={onClose}
+      className="theme-azul fixed inset-0 z-[100] bg-sif-night/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 lg:p-10">
+      <div onClick={(e) => e.stopPropagation()}
+        className="sif-area-in relative w-full sm:max-w-2xl lg:max-w-5xl max-h-[90vh] lg:h-[min(600px,86vh)] flex flex-col lg:flex-row overflow-hidden bg-white shadow-2xl rounded-tl-panel sm:rounded-l-panel">
+        {p.image && (
+          <div className="relative shrink-0 h-48 sm:h-60 lg:h-auto lg:w-[42%] bg-sif-dark">
+            <img src={img(p.image, 900)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          </div>
+        )}
+        <button type="button" autoFocus onClick={onClose} aria-label="Fechar"
+          className="absolute right-4 top-4 z-10 w-11 h-11 rounded-full bg-white border border-sif-ink/15 text-sif-ink flex items-center justify-center hover:bg-sif-dark hover:text-white hover:border-sif-dark transition-colors">
+          <X size={18} />
+        </button>
+        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto px-6 py-8 sm:px-10 lg:px-12 lg:py-14">
+          <h3 className="sif-title text-2xl md:text-[32px] leading-tight tracking-tight text-sif-ink lg:pr-12">{p.title}</h3>
+          {paragraphs(p.text).map((t, i) => <p key={i} className="mt-5 text-base leading-relaxed text-gray-600">{t}</p>)}
+          {(p.company || p.logo) && (
+            <div className="mt-8 border-t border-sif-ink/10 pt-6">
+              <p className="text-sm text-gray-500">Empresa parceira</p>
+              {p.logo
+                ? <img src={img(p.logo, 480)} alt={p.company || 'Logo da empresa'} className="mt-3 max-h-16 max-w-[180px] object-contain" />
+                : <p className="mt-1 text-lg font-semibold text-sif-ink">{p.company}</p>}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+export function EmbHighlights({ c, items }) {
+  const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
+  if (!items.length) return null;
+  const cols = { 1: 'sm:grid-cols-1 max-w-xl', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3' }[items.length] || 'sm:grid-cols-2 lg:grid-cols-4';
+  return (
+    <section id="embrapii-destaques" className="relative py-12 md:py-28 scroll-mt-28">
+      <div className="container mx-auto px-6 max-w-7xl">
+        <Header eyebrow={c.destaques_tag} title={c.destaques_title} />
+        <div className={`grid grid-cols-1 ${cols} gap-5 md:gap-6`}>
+          {items.map((p, i) => (
+            <button key={i} type="button" onClick={() => setOpen(p)}
+              className="group flex flex-col overflow-hidden rounded-card bg-white text-left shadow-card transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-sif-green">
+              <span className="block aspect-[4/3] w-full overflow-hidden bg-sif-dark">
+                {p.image && <img src={img(p.image, 640)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+              </span>
+              <span className="flex flex-1 flex-col p-6">
+                <span className="text-lg font-semibold leading-snug text-sif-ink">{p.title}</span>
+                {p.company && <span className="mt-2 text-sm text-gray-500">{p.company}</span>}
+                <span className="mt-auto flex items-center gap-2 pt-6 text-sm font-semibold text-sif-green">
+                  Ver resumo <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {open && <ProjectDialog p={open} onClose={close} />}
+    </section>
+  );
+}
+
+/* ─── SEDE DA UNIDADE (histórico, endereço, contato e redes) ───────── */
+const SOCIALS = [['sede_instagram', Instagram, 'Instagram'], ['sede_linkedin', Linkedin, 'LinkedIn'], ['sede_facebook', Facebook, 'Facebook'], ['sede_youtube', Youtube, 'YouTube']];
+const webUrl = (u) => { const s = String(u || '').trim(); return !s ? '' : /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, '')}`; };
+export const hasSede = (c) => !!(c.sede_text || c.sede_address || c.sede_phone || c.sede_email);
+
+export function EmbSede({ c }) {
+  const socials = SOCIALS.map(([k, Icon, label]) => ({ url: webUrl(c[k]), Icon, label })).filter(s => s.url);
+  const row = 'flex items-start gap-3.5 py-4 text-[15px] leading-relaxed text-sif-ink';
+  const icon = 'mt-1 shrink-0 text-sif-green';
+  return (
+    <section id="embrapii-sede" className="relative py-12 md:py-28 scroll-mt-28">
+      <div className="container mx-auto px-6 max-w-7xl">
+        <div className={`grid grid-cols-1 gap-10 lg:gap-16 items-center ${c.sede_image ? 'lg:grid-cols-2' : 'max-w-3xl'}`}>
+          {c.sede_image && <img src={img(c.sede_image, 1000)} alt="" loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover rounded-card shadow-card" />}
+          <div className="min-w-0">
+            <Header eyebrow={c.sede_tag} title={c.sede_title} className="mb-6" />
+            {paragraphs(c.sede_text).map((t, i) => <p key={i} className="mb-4 text-base leading-relaxed text-gray-600">{t}</p>)}
+            <div className="mt-6 divide-y divide-sif-ink/10 border-y border-sif-ink/10">
+              {c.sede_address && <p className={row}><MapPin size={18} className={icon} aria-hidden="true" /><span className="whitespace-pre-line">{c.sede_address}</span></p>}
+              {c.sede_phone && <a href={`tel:${String(c.sede_phone).replace(/[^\d+]/g, '')}`} className={`${row} hover:text-sif-green`}><Phone size={18} className={icon} aria-hidden="true" />{c.sede_phone}</a>}
+              {c.sede_email && <a href={`mailto:${c.sede_email}`} className={`${row} hover:text-sif-green`}><Mail size={18} className={icon} aria-hidden="true" /><span className="min-w-0 break-words">{c.sede_email}</span></a>}
+            </div>
+            {socials.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-3">
+                {socials.map(({ url, Icon, label }) => (
+                  <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-sif-green/30 text-sif-green transition-colors hover:border-sif-green hover:bg-sif-green hover:text-white"><Icon size={18} /></a>
+                ))}
               </div>
             )}
           </div>
@@ -318,6 +517,7 @@ export function EmbTeam({ sec }) {
       id: p._id || i, name: p.name, role: p.role,
       image: p.photo ? img(p.photo, 480) : null,
       link_email: String(p.email || '').trim(), link_phone: String(p.phone || '').trim(),
+      link_profile: webUrl(p.link),
     });
   });
   const groups = order.map(g => ({ key: g, label: g, data: byGroup[g] }));
@@ -346,7 +546,7 @@ export function matchBios(people, tabs) {
 
 function Avatar({ p, className = '' }) {
   return (
-    <div className={`rounded-full overflow-hidden bg-[#e8f3ec] shrink-0 ${className}`}>
+    <div className={`rounded-full overflow-hidden bg-sif-green/10 shrink-0 ${className}`}>
       {p.photo
         ? <img src={img(p.photo, 320)} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
         : <div className="w-full h-full flex items-center justify-center text-2xl font-semibold text-sif-green">{p.name.trim().charAt(0)}</div>}
@@ -375,7 +575,7 @@ function BioDialog({ person, bio, onClose, label = 'Minibio' }) {
   // Abre direto no <body>: dentro da seção, animações com transform prendiam a janela
   return createPortal(
     <div data-lenis-prevent role="dialog" aria-modal="true" aria-label={`Minibio de ${person.name}`} onClick={onClose}
-      className="fixed inset-0 z-[100] bg-[#06190f]/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 lg:p-10">
+      className="theme-azul fixed inset-0 z-[100] bg-sif-night/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 lg:p-10">
       <div onClick={(e) => e.stopPropagation()}
         className="sif-area-in relative w-full sm:max-w-3xl lg:max-w-5xl xl:max-w-6xl h-[88vh] sm:h-auto sm:max-h-[86vh] lg:h-[min(640px,86vh)] flex flex-col lg:flex-row overflow-hidden bg-white shadow-2xl rounded-tl-panel sm:rounded-l-panel">
 
@@ -384,7 +584,7 @@ function BioDialog({ person, bio, onClose, label = 'Minibio' }) {
           {person.photo
             ? <img src={img(person.photo, 800)} alt="" className="absolute inset-0 w-full h-full object-cover" />
             : <span className="absolute inset-0 sif-glow-dark flex items-center justify-center text-7xl font-semibold text-sif-lime/60">{person.name.trim().charAt(0)}</span>}
-          <span className="absolute inset-0 bg-gradient-to-t from-[#06190f]/95 via-[#06190f]/20 to-transparent" aria-hidden="true" />
+          <span className="absolute inset-0 bg-gradient-to-t from-sif-night/95 via-sif-night/20 to-transparent" aria-hidden="true" />
           <div className="absolute inset-x-0 bottom-0 p-9 xl:p-10 text-white">
             <p className="sif-title text-2xl xl:text-[28px] leading-tight tracking-tight">{person.name}</p>
             {person.role && <p className="mt-2 text-sm xl:text-base text-sif-lime leading-snug">{person.role}</p>}
@@ -441,7 +641,7 @@ export function EmbCommittee({ intro, people, bios, photo, labels = {} }) {
                 const Tag = bio ? 'button' : 'div';
                 return (
                   <Tag key={p._id || i} {...(bio ? { type: 'button', onClick: () => setOpen(p) } : {})}
-                    className="group text-left flex items-center gap-4 rounded-card bg-[#0d2418]/90 border border-white/10 p-4 md:p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,.7)] transition-colors duration-300 hover:bg-[#123120]/95 hover:border-sif-lime/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-sif-lime">
+                    className="group text-left flex items-center gap-4 rounded-card bg-sif-night/80 border border-white/10 p-4 md:p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,.7)] transition-colors duration-300 hover:bg-sif-dark/95 hover:border-sif-lime/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-sif-lime">
                     <Avatar p={p} className="w-16 h-16 md:w-[72px] md:h-[72px] ring-2 ring-sif-lime/40" />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold leading-tight text-white">{p.name}</span>

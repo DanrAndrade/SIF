@@ -17,11 +17,13 @@ export default {
       // Paleta oficial (use "bg-sif-green", "text-sif-ink"...)
       colors: {
         sif: {
-          green: '#007a3d', // verde principal
-          deep: '#1B5E20',  // verde escuro (degradês)
-          dark: '#0b3320',  // fundo verde escuro (blocos/chamadas)
-          leaf: '#7FBA00',  // verde-folha (destaques)
-          lime: '#b5e05c',  // etiqueta sobre fundo escuro
+          // valores em src/index.css (":root"); a página EMBRAPII troca para azul (.theme-azul)
+          green: 'rgb(var(--sif-c-green) / <alpha-value>)', // verde principal (#007a3d)
+          deep: 'rgb(var(--sif-c-deep) / <alpha-value>)',   // verde escuro, degradês (#1B5E20)
+          dark: 'rgb(var(--sif-c-dark) / <alpha-value>)',   // fundo verde escuro, blocos/chamadas (#0b3320)
+          night: 'rgb(var(--sif-c-night) / <alpha-value>)', // véu quase preto sobre fotos (#06190f)
+          leaf: 'rgb(var(--sif-c-leaf) / <alpha-value>)',   // verde-folha, destaques (#7FBA00)
+          lime: 'rgb(var(--sif-c-lime) / <alpha-value>)',   // etiqueta sobre fundo escuro (#b5e05c)
           ink: '#1f2937',   // texto principal
           bg: '#f6f8f7',    // fundo da página
         },

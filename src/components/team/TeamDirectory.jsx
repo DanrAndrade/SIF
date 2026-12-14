@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Linkedin } from 'lucide-react';
 import { whatsappLink } from '../../apiConfig';
 
 // Equipe no padrão do site (Institucional › Nossa Gente e EMBRAPII › Nossa equipe):
@@ -45,13 +45,13 @@ export function TeamCarousel({ title, data }) {
     el.scrollTo({ left: el.scrollLeft + (direction === 'left' ? -amount : amount), behavior: 'smooth' });
   };
 
-  const navBtn = 'w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-gray-200 bg-white flex items-center justify-center text-[#1f2937] hover:bg-[#007a3d] hover:border-[#007a3d] hover:text-white transition-all shadow-sm active:scale-95';
+  const navBtn = 'w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-gray-200 bg-white flex items-center justify-center text-[#1f2937] hover:bg-sif-green hover:border-sif-green hover:text-white transition-all shadow-sm active:scale-95';
 
   return (
     <div className="mb-20 last:mb-0">
       <div className="flex items-center justify-between mb-10">
         {title ? (
-          <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-[#1f2937] border-l-4 border-[#007a3d] pl-4">{title}</h3>
+          <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-[#1f2937] border-l-4 border-sif-green pl-4">{title}</h3>
         ) : <span />}
         {needsScroll && (
           <div className="flex gap-3 shrink-0 ml-4">
@@ -67,7 +67,7 @@ export function TeamCarousel({ title, data }) {
       >
         {data.map((m, i) => (
           <div key={m.id ?? i} className="w-[130px] sm:w-[155px] md:w-[180px] shrink-0 snap-start group text-center">
-            <div className="w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 mx-auto rounded-full overflow-hidden mb-3 ring-4 ring-white group-hover:ring-[#007a3d] shadow-card-hover transition-all duration-500 bg-gray-100 flex items-center justify-center">
+            <div className="w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 mx-auto rounded-full overflow-hidden mb-3 ring-4 ring-white group-hover:ring-sif-green shadow-card-hover transition-all duration-500 bg-gray-100 flex items-center justify-center">
               {m.image ? (
                 <img src={m.image} alt={m.name} loading="lazy" decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -78,23 +78,29 @@ export function TeamCarousel({ title, data }) {
                     else el.style.display = 'none';
                   }} />
               ) : (
-                <span className="text-2xl font-semibold text-[#007a3d]">{String(m.name || '').trim().charAt(0)}</span>
+                <span className="text-2xl font-semibold text-sif-green">{String(m.name || '').trim().charAt(0)}</span>
               )}
             </div>
             {m.role && (
-              <span className="text-[#007a3d] text-[10px] font-black uppercase tracking-[0.15em] mb-1 block leading-snug">{m.role}</span>
+              <span className="text-sif-green text-[10px] font-black uppercase tracking-[0.15em] mb-1 block leading-snug">{m.role}</span>
             )}
             <h4 className="font-bold text-[#1f2937] text-xs sm:text-sm uppercase tracking-tight leading-tight">{m.name}</h4>
-            {(m.link_email || m.link_whatsapp || m.link_phone) && (
+            {(m.link_email || m.link_whatsapp || m.link_phone || m.link_profile) && (
               <div className="mt-1">
                 {m.link_phone && (
-                  <a href={`tel:${String(m.link_phone).replace(/[^\d+]/g, '')}`} className="block py-1.5 text-[11px] text-gray-500 hover:text-[#007a3d] leading-tight">{m.link_phone}</a>
+                  <a href={`tel:${String(m.link_phone).replace(/[^\d+]/g, '')}`} className="block py-1.5 text-[11px] text-gray-500 hover:text-sif-green leading-tight">{m.link_phone}</a>
                 )}
                 {m.link_email && (
-                  <a href={`mailto:${m.link_email}`} className="block py-1.5 text-[11px] text-gray-500 hover:text-[#007a3d] break-all leading-tight">{m.link_email}</a>
+                  <a href={`mailto:${m.link_email}`} className="block py-1.5 text-[11px] text-gray-500 hover:text-sif-green break-all leading-tight">{m.link_email}</a>
+                )}
+                {m.link_profile && (
+                  <a href={m.link_profile} target="_blank" rel="noopener noreferrer" aria-label={`${/linkedin\./i.test(m.link_profile) ? 'LinkedIn' : 'Perfil'} de ${m.name}`}
+                    className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-sif-green/30 px-3.5 text-[11px] font-semibold text-sif-green transition-colors hover:border-sif-green hover:bg-sif-green hover:text-white">
+                    {/linkedin\./i.test(m.link_profile) ? <><Linkedin size={13} aria-hidden="true" />LinkedIn</> : 'Ver perfil'}
+                  </a>
                 )}
                 {m.link_whatsapp && (
-                  <a href={whatsappLink(m.link_whatsapp)} target="_blank" rel="noopener noreferrer" className="block py-1.5 text-[11px] text-gray-500 hover:text-[#007a3d] leading-tight">{m.link_whatsapp}</a>
+                  <a href={whatsappLink(m.link_whatsapp)} target="_blank" rel="noopener noreferrer" className="block py-1.5 text-[11px] text-gray-500 hover:text-sif-green leading-tight">{m.link_whatsapp}</a>
                 )}
               </div>
             )}
@@ -139,7 +145,7 @@ export default function TeamDirectory({ groups = [] }) {
               <button key={t.key} type="button" role="tab" aria-selected={filter === t.key} onClick={() => setFilter(t.key)}
                 className={`relative shrink-0 pt-2 pb-3.5 text-sm font-semibold transition-colors ${filter === t.key ? 'text-[#1f2937]' : 'text-gray-400 hover:text-gray-600'}`}>
                 {t.label}
-                <span className={`absolute left-0 right-0 -bottom-px h-[2px] bg-[#007a3d] transition-transform duration-300 origin-left ${filter === t.key ? 'scale-x-100' : 'scale-x-0'}`} />
+                <span className={`absolute left-0 right-0 -bottom-px h-[2px] bg-sif-green transition-transform duration-300 origin-left ${filter === t.key ? 'scale-x-100' : 'scale-x-0'}`} />
               </button>
             ))}
           </div>
@@ -148,7 +154,7 @@ export default function TeamDirectory({ groups = [] }) {
         <label className="relative block w-full md:w-80">
           <span className="sr-only">Buscar pessoa</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nome ou cargo"
-            className="w-full bg-transparent border-b border-gray-300 focus:border-[#007a3d] outline-none py-2.5 text-sm text-[#1f2937] placeholder:text-gray-400 transition-colors" />
+            className="w-full bg-transparent border-b border-gray-300 focus:border-sif-green outline-none py-2.5 text-sm text-[#1f2937] placeholder:text-gray-400 transition-colors" />
         </label>
       </div>
 
