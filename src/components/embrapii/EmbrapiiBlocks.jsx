@@ -314,7 +314,7 @@ export function EmbPartners({ c, images }) {
     <section id="embrapii-parceiros" className="relative py-12 md:py-24 scroll-mt-28">
       <div className="container mx-auto px-6 max-w-7xl">
         <Header eyebrow={c.parceiros_tag} title={c.parceiros_title} center className="mb-10 md:mb-12" />
-        <div className="rounded-card bg-white px-6 py-8 md:px-10 md:py-10 shadow-card"><LogoCarousel images={images} altPrefix="Empresa parceira" /></div>
+        <LogoCarousel images={images} altPrefix="Empresa parceira" />
       </div>
     </section>
   );
