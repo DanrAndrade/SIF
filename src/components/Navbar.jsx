@@ -165,7 +165,8 @@ export default function Navbar({ scrolled: forceScrolled, adaptive = false }) {
         { name: 'Quem Somos / História', href: '/institucional#quem-somos' },
         { name: 'Nossa Gente', href: '/institucional#nossa-gente' },
         { name: 'Estatuto e Normas', href: '/institucional#estatutos-normas' },
-        { name: 'Áreas de Atuação', href: '/institucional#areas-atuacao' }
+        { name: 'Áreas de Atuação', href: '/institucional#areas-atuacao' },
+        { name: 'Termos e Privacidade', href: '/privacidade' }
       ]
     },
     { 

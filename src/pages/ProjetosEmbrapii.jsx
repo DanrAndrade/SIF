@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { EMBRAPII_TEXTS, withTexts } from '../utils/pageTextDefaults';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import EmbrapiiFooter from '../components/embrapii/EmbrapiiFooter';
 import EditablePageHero from '../components/EditablePageHero';
 import ContentSectionsRenderer from '../components/ContentSectionsRenderer';
 import { visibleSections, isSectionEmpty } from '../components/sections/sectionTypes';
@@ -201,9 +201,9 @@ export default function ProjetosEmbrapii() {
   }, [navKey]);
 
   return (
-    <div className="sif-page min-h-screen flex flex-col font-sans overflow-x-clip selection:bg-[#0a629e] selection:text-white">
+    <div className="sif-page min-h-screen flex flex-col font-sans overflow-x-clip selection:bg-[#1268b3] selection:text-white">
       <Navbar />
-      {/* Azul fixo só nesta página; menu e rodapé continuam os do site */}
+      {/* Azul fixo só nesta página; o menu é o do site e o rodapé é o da unidade */}
       <div className="theme-azul flex-grow flex flex-col">
       <EditablePageHero pageKey="embrapii" defaults={EMBRAPII_HERO_DEFAULTS} scrollTargetId="embrapii-intro" />
 
@@ -220,7 +220,7 @@ export default function ProjetosEmbrapii() {
       </main>
       </div>
 
-      <Footer />
+      <EmbrapiiFooter c={c} nav={navItems} onNav={scrollToSection} />
     </div>
   );
 }

@@ -29,6 +29,7 @@ import ProdutosAdmin from './ProdutosAdmin';
 import TreinamentosInCompanyAdmin from './TreinamentosInCompanyAdmin';
 import ContatoAdmin from './ContatoAdmin';
 import RodapeAdmin from './RodapeAdmin';
+import PrivacidadeAdmin from './PrivacidadeAdmin';
 import EmbrapiiAdmin from './EmbrapiiAdmin';
 
 // Endereço de cada tela do painel (o menu muda a URL: recarregar a página
@@ -152,6 +153,7 @@ function DashboardInner({ currentTab }) {
                 {activeTab === 'in_company' && <TreinamentosInCompanyAdmin />}
                 {activeTab === 'contato' && <ContatoAdmin />}
                 {activeTab === 'rodape' && <RodapeAdmin />}
+                {activeTab === 'privacidade' && <PrivacidadeAdmin />}
                 {activeTab === 'embrapii' && <EmbrapiiAdmin />}
                 {activeTab === 'usuarios' && <UsuariosAdmin />}
                 </>)}

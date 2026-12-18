@@ -194,3 +194,10 @@ Tudo **[publicar]**: está no código, mas ainda não subiu para o servidor.
 - **14/12, site:** pílula do menu "Nesta página" desliza entre as seções; transição animada da América do Sul para o país e os estados no mapa do Germinar.
 - **Deixado de lado pelo Dan:** rodapé próprio da unidade e abas internas na EMBRAPII.
 - **[aguardando SIF]** fotos, textos das áreas e soluções, decisão sobre o item geral de Projetos (Helen x Michelle), imagem das divisões do topo.
+
+## 7. 18/12/2026 (local, ainda não publicado)
+
+- **EMBRAPII, rodapé próprio:** na página EMBRAPII o rodapé da SIF deu lugar a um rodapé da unidade (logo, texto, atalhos "Nesta página", contato, horário, redes, link "Site da SIF"). Editável em Painel › EMBRAPII › Rodapé; endereço, telefone, e-mail e redes vazios usam os da Sede.
+- **EMBRAPII, pedido de dados:** PDF "EMBRAPII - informacoes para o site" enviado à Jaqueline (EMBRAPII SIF) com os 9 itens que faltam: números, áreas, soluções, projetos em destaque, como funciona, parceiros, sede, rodapé e fotos.
+- **[aguardando EMBRAPII]** respostas do PDF.
+- [feito] Identidade visual da EMBRAPII na página: cores do manual (#1268b3, #358ccb, #39bb9d) no tema azul e logo branca oficial no rodapé, com a onda da marca ao fundo.

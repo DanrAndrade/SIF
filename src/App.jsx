@@ -13,6 +13,7 @@ const AdminLogin          = lazy(() => import('./pages/admin/AdminLogin'));
 
 // --- LAZY LOADING (carregamento sob demanda) ---
 const Contact             = lazy(() => import('./pages/Contact'));
+const Privacidade         = lazy(() => import('./pages/Privacidade'));
 const Institucional       = lazy(() => import('./pages/Institucional'));
 const Jobs                = lazy(() => import('./pages/Jobs'));
 const Associadas          = lazy(() => import('./pages/Associadas'));
@@ -105,6 +106,7 @@ export default function App() {
           {/* ── ROTAS PÚBLICAS ─────────────────────────────── */}
           <Route path="/"                      element={<Home />} />
           <Route path="/contato"               element={<Contact />} />
+          <Route path="/privacidade"           element={<Privacidade />} />
           <Route path="/institucional"         element={<Institucional />} />
           <Route path="/trabalhe-conosco"      element={<Jobs />} />
 
@@ -163,6 +165,7 @@ export default function App() {
           <Route path="/admin/in-company"      element={<AdminTab tab="in_company" />} />
           <Route path="/admin/contato"         element={<AdminTab tab="contato" />} />
           <Route path="/admin/rodape"          element={<AdminTab tab="rodape" />} />
+          <Route path="/admin/privacidade"     element={<AdminTab tab="privacidade" />} />
           <Route path="/admin/embrapii"        element={<AdminTab tab="embrapii" />} />
           <Route path="/admin/usuarios"        element={<AdminTab tab="usuarios" />} />
 

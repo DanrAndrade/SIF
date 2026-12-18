@@ -86,7 +86,8 @@ export default function Footer() {
 
           {/* RODAPÉ INFERIOR */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/50 font-medium">
-            <p>&copy; {currentYear} {c.copyright}</p>
+            <p className="text-center md:text-left">&copy; {currentYear} {c.copyright}</p>
+            <Link to="/privacidade" className="py-1.5 md:py-0 hover:text-white transition-colors">Termos de uso e privacidade</Link>
             <p className="flex items-center gap-1">
               Desenvolvido por
               <a href="https://www.avdasoftware.com.br" target="_blank" rel="noopener noreferrer"

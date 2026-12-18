@@ -436,7 +436,7 @@ function sif_client_ip(): string { return (string)($_SERVER['REMOTE_ADDR'] ?? '0
 const SIF_MODULES = [
     'leads', 'leads_embrapii', 'candidates', 'banners', 'jobs', 'blog', 'eventos', 'treinamentos',
     'gt', 'projetos', 'embrapii', 'home', 'institucional', 'associadas',
-    'produtos', 'in_company', 'contato', 'rodape', 'eincol',
+    'produtos', 'in_company', 'contato', 'rodape', 'eincol', 'privacidade',
 ];
 
 function sif_json_list($v): array {
@@ -538,7 +538,7 @@ function sif_page_module(string $page): ?string {
         'eventos' => 'eventos', 'treinamentos' => 'treinamentos', 'gt' => 'gt',
         'projetos' => 'projetos', 'jobs' => 'jobs', 'blog' => 'blog',
         'treinamentos_in_company' => 'in_company', 'in_company' => 'in_company',
-        'eincol' => 'eincol',
+        'eincol' => 'eincol', 'privacidade' => 'privacidade',
     ];
     return $map[$page] ?? null; // desconhecida → só admin
 }

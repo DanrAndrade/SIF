@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { EMBRAPII_TEXTS } from '../../utils/pageTextDefaults';
 import PageTextsForm from '../../components/admin/PageTextsForm';
-import { Loader2, Plus, Info, Layers, FolderKanban, Megaphone, ListOrdered, Type, MapPin, LayoutGrid } from 'lucide-react';
+import { Loader2, Plus, Info, Layers, FolderKanban, Megaphone, ListOrdered, Type, MapPin, LayoutGrid, PanelBottom } from 'lucide-react';
 import { AdminPage, AdminCard, SecondaryButton, ItemActions, moveItem, useDirty, useConfirm, ImageField } from '../../components/admin/kit';
 import PageHeaderForm from '../../components/admin/PageHeaderForm';
 import ContentSections from '../../components/admin/ContentSections';
@@ -21,6 +21,7 @@ const TABS = [
   { id: 'projetos', label: 'Projetos',     icon: FolderKanban },
   { id: 'sede',     label: 'Sede da unidade', icon: MapPin },
   { id: 'cta',      label: 'Fale conosco', icon: Megaphone },
+  { id: 'rodape',   label: 'Rodapé', icon: PanelBottom },
   { id: 'ordem',    label: 'Ordem das seções', icon: ListOrdered },
   { id: 'textos',   label: 'Textos', icon: Type },
 ];
@@ -234,6 +235,26 @@ export default function EmbrapiiAdmin() {
                   <Field label="Facebook (link)" value={cfg.sede_facebook} onChange={v => set('sede_facebook', v)} />
                   <Field label="YouTube (link)" value={cfg.sede_youtube} onChange={v => set('sede_youtube', v)} />
                 </div>
+              </div>
+            </AdminCard>
+          )}
+
+          {tab === 'rodape' && (
+            <AdminCard title="Rodapé da unidade" subtitle="Rodapé próprio desta página, separado do da SIF. Endereço, telefone, e-mail e redes em branco usam os da Sede da unidade. Os atalhos de “Nesta página” entram sozinhos.">
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <ImageField label="Logo clara (sobre o azul). Vazio usa a logo branca da unidade" value={cfg.rodape_logo} onFile={f => sendImage(f, u => set('rodape_logo', u))} onRemove={() => set('rodape_logo', '')} aspect="h-32" />
+                  <Field label="Texto curto sobre a unidade" type="textarea" rows={5} value={cfg.rodape_text} onChange={v => set('rodape_text', v)} />
+                  <Field label="Endereço" type="textarea" rows={4} value={cfg.rodape_address} onChange={v => set('rodape_address', v)} />
+                  <Field label="Horário de atendimento" type="textarea" rows={4} value={cfg.rodape_hours} onChange={v => set('rodape_hours', v)} />
+                  <Field label="Telefone" value={cfg.rodape_phone} onChange={v => set('rodape_phone', v)} />
+                  <Field label="E-mail" value={cfg.rodape_email} onChange={v => set('rodape_email', v)} />
+                  <Field label="Instagram (link)" value={cfg.rodape_instagram} onChange={v => set('rodape_instagram', v)} />
+                  <Field label="LinkedIn (link)" value={cfg.rodape_linkedin} onChange={v => set('rodape_linkedin', v)} />
+                  <Field label="Facebook (link)" value={cfg.rodape_facebook} onChange={v => set('rodape_facebook', v)} />
+                  <Field label="YouTube (link)" value={cfg.rodape_youtube} onChange={v => set('rodape_youtube', v)} />
+                </div>
+                <Field label="Nome na linha de direitos (© ano ...)" value={cfg.rodape_copyright} onChange={v => set('rodape_copyright', v)} />
               </div>
             </AdminCard>
           )}

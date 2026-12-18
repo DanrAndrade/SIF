@@ -86,4 +86,16 @@ export const EMBRAPII_DEFAULTS = {
   // Fale conosco: frase abaixo do texto e botão do formulário
   form_note: 'Preencha os campos ao lado e fale conosco.',
   form_button: 'Quero uma demonstração',
+  // Rodapé próprio da página. Endereço, telefone, e-mail e redes vazios usam os da Sede.
+  rodape_logo: '', // vazio = logo branca da unidade, que já vem com o site
+  rodape_text: '',
+  rodape_address: '',
+  rodape_phone: '',
+  rodape_email: '',
+  rodape_hours: '',
+  rodape_instagram: '',
+  rodape_linkedin: '',
+  rodape_facebook: '',
+  rodape_youtube: '',
+  rodape_copyright: 'Unidade EMBRAPII Fibras Florestais',
 };

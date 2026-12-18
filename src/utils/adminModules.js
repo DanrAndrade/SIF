@@ -13,7 +13,7 @@
 // desc: frase curta exibida na tela de Usuários ao escolher as áreas.
 import {
   LayoutDashboard, MessageSquare, UserCheck, Briefcase, Newspaper, CalendarDays, Tent, BookOpen, GraduationCap,
-  Globe, FlaskConical, Lightbulb, Inbox, Home, GalleryHorizontal, Landmark, Building2, ShoppingBag, Mail, PanelBottom, UserCog,
+  Globe, FlaskConical, Lightbulb, Inbox, Home, GalleryHorizontal, Landmark, Building2, ShoppingBag, Mail, PanelBottom, UserCog, ShieldCheck,
 } from 'lucide-react';
 
 export const ADMIN_GROUPS = [
@@ -48,6 +48,7 @@ export const ADMIN_GROUPS = [
     { tab: 'produtos',      label: 'Produtos e serviços',       icon: ShoppingBag, path: '/admin/produtos', site: '/produtos-servicos', desc: 'Abas de produtos, Germinar e boletins.' },
     { tab: 'contato',       label: 'Contato',                   icon: Mail, path: '/admin/contato', site: '/contato', desc: 'Telefone, e-mail e endereço exibidos no site.' },
     { tab: 'rodape',        label: 'Rodapé',                    icon: PanelBottom, path: '/admin/rodape', site: '/', desc: 'Links e informações do rodapé de todas as páginas.' },
+    { tab: 'privacidade',   label: 'Termos e privacidade',      icon: ShieldCheck, path: '/admin/privacidade', site: '/privacidade', desc: 'Termos de uso e política de privacidade do site.' },
   ] },
   { title: 'Administração', items: [
     { tab: 'usuarios', label: 'Usuários e permissões', icon: UserCog, path: '/admin/usuarios', adminOnly: true },

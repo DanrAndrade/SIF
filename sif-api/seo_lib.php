@@ -79,6 +79,7 @@ function sif_seo_build(PDO $pdo): array {
         'projetos-sif-embrapii'   => [sif_seo_page_cfg($pdo, 'embrapii'), 'EMBRAPII', 'Unidade EMBRAPII Fibras Florestais: pesquisa em parceria com empresas.', 0.7],
         'blog'                    => [sif_seo_page_cfg($pdo, 'blog'), 'Blog e Notícias', 'Notícias, artigos e novidades da SIF e do setor florestal.', 0.8],
         'trabalhe-conosco'        => [sif_seo_page_cfg($pdo, 'jobs'), 'Trabalhe Conosco', 'Vagas na SIF, nas empresas associadas e no programa Germinar.', 0.6],
+        'privacidade'             => [sif_seo_page_cfg($pdo, 'privacidade'), 'Termos de Uso e Política de Privacidade', 'Termos de uso do site da SIF e como tratamos os dados de quem nos visita.', 0.3],
         'contato'                 => [sif_seo_page_cfg($pdo, 'contato'), 'Fale Conosco', 'Telefone, e-mail, endereço e formulário de contato da SIF.', 0.6],
     ];
     foreach ($static as $path => [$cfg, $t, $d, $prio]) {

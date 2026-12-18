@@ -647,23 +647,23 @@ html[data-nav-hidden="1"] .sif-tabbar { top: 0; }
 }
 
 /* ─── TEMA AZUL (só a página EMBRAPII) ────────────────────────────────
-   Azuis da marca da unidade. Vai na raiz da página (menu e rodapé ficam fora)
+   Cores do manual da marca da unidade (#1268b3, #358ccb, #39bb9d). Vai na raiz da página (menu e rodapé ficam fora)
    e nas janelas que abrem direto no <body>. Fixo: não muda pelo painel. */
 .theme-azul {
-  --sif-c-green: 10 98 158;
-  --sif-c-deep: 11 74 122;
-  --sif-c-dark: 10 45 74;
-  --sif-c-night: 5 24 40;
-  --sif-c-leaf: 0 134 196;
-  --sif-c-lime: 134 208 244;
-  --accent: #0a629e;
-  --accent-tint: #e9f2f9;
-  --sif-hero-bg: #0a2d4a;
-  --sif-hero-veil: linear-gradient(90deg, rgba(8,44,78,.88) 0%, rgba(9,62,108,.62) 45%, rgba(10,98,158,.34) 100%);
-  --sif-shadow-card: 0 1px 2px rgba(10, 45, 74, .06), 0 10px 28px -12px rgba(10, 45, 74, .20);
-  --sif-shadow-card-hover: 0 2px 6px rgba(10, 45, 74, .08), 0 22px 44px -16px rgba(10, 45, 74, .30);
+  --sif-c-green: 18 104 179;
+  --sif-c-deep: 14 82 141;
+  --sif-c-dark: 11 58 99;
+  --sif-c-night: 6 31 54;
+  --sif-c-leaf: 53 140 205;
+  --sif-c-lime: 57 187 157;
+  --accent: #1268b3;
+  --accent-tint: #e8f1fa;
+  --sif-hero-bg: #0b3a63;
+  --sif-hero-veil: linear-gradient(90deg, rgba(11,58,99,.88) 0%, rgba(14,82,141,.62) 45%, rgba(18,104,179,.34) 100%);
+  --sif-shadow-card: 0 1px 2px rgba(11, 58, 99, .06), 0 10px 28px -12px rgba(11, 58, 99, .20);
+  --sif-shadow-card-hover: 0 2px 6px rgba(11, 58, 99, .08), 0 22px 44px -16px rgba(11, 58, 99, .30);
 }
-.theme-azul .sif-glow-dark, .theme-azul .sif-photo-band { background-color: #0a2d4a; }
-.theme-azul .sif-glow-dark { background-image: linear-gradient(160deg, #0c3a5f 0%, #08263f 100%); }
-.theme-azul .sif-glow { background-color: #dcebf6; background-image: none; }
-.theme-azul .sif-photo-band::before { background: linear-gradient(160deg, rgba(10,45,74,.55) 0%, rgba(5,24,40,.8) 100%); }
+.theme-azul .sif-glow-dark, .theme-azul .sif-photo-band { background-color: #0b3a63; }
+.theme-azul .sif-glow-dark { background-image: linear-gradient(160deg, #0e4677 0%, #0a3257 100%); }
+.theme-azul .sif-glow { background-color: #e1eef9; background-image: none; }
+.theme-azul .sif-photo-band::before { background: linear-gradient(160deg, rgba(11,58,99,.55) 0%, rgba(6,31,54,.8) 100%); }

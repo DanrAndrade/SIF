@@ -67,9 +67,9 @@ export default function PainelInicio() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6">
         {can('leads') && (
-          <section className="bg-white rounded-2xl border border-gray-200/80 shadow-sm">
+          <section className="min-w-0 overflow-hidden bg-white rounded-2xl border border-gray-200/80 shadow-sm">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <h3 className="font-semibold text-gray-900">Últimas mensagens de contato</h3>
               <button type="button" onClick={() => navigate(TAB_PATHS.leads)} className="text-sm font-semibold text-[#007a3d] hover:underline inline-flex items-center gap-1">Ver todas <ArrowRight size={14} /></button>
@@ -83,7 +83,7 @@ export default function PainelInicio() {
                     <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${isNew(l.status) ? 'bg-[#007a3d]' : 'bg-gray-200'}`} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-gray-900 truncate">{l.name} <span className="font-normal text-gray-400">· {l.subject || 'Contato'}</span></p>
-                      <p className="text-sm text-gray-500 truncate">{l.message}</p>
+                      <p className="text-sm text-gray-500 line-clamp-2 break-words">{l.message}</p>
                     </div>
                     <span className="text-xs text-gray-400 shrink-0">{toDate(l.created_at)?.toLocaleDateString('pt-BR') || ''}</span>
                   </li>
@@ -93,7 +93,7 @@ export default function PainelInicio() {
           </section>
         )}
 
-        <section className="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6">
+        <section className="min-w-0 bg-white rounded-2xl border border-gray-200/80 shadow-sm p-6">
           <h3 className="font-semibold text-gray-900 mb-4">Atalhos</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {shortcuts.map(s => (
